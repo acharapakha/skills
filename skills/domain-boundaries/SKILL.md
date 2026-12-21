@@ -53,6 +53,31 @@ isolation still applies.
 
 **Done when** every unit in scope has one kind and one sentence saying why.
 
+## Judging an external dependency
+
+A third-party tool, service or library is a module, but not every one earns
+an abstraction in front of it. Ask in order; the first yes decides.
+
+1. **Is the unit built around it?** Its purpose is to use this tool well (a
+   CI-cost reviewer and its CI platform). → Depend **directly**: a contract
+   would hide the very thing the unit is about.
+2. **Do users pick among products here**, and is the unit's value the same
+   whichever they pick (slicing work into tickets is not about any one
+   tracker)? → Put a **contract** in front: a small typed set of operations,
+   implemented by connectors outside the unit, with a local or file fallback
+   where one makes sense.
+3. **Is it an open, de facto standard for the job** (axe-core for
+   accessibility, Playwright for driving a browser)? → Depend **directly**,
+   and name the **extension points** where a team adds other tools.
+4. **Otherwise** → depend **directly**, and add a contract when a second
+   implementation is actually needed (the least-change skill).
+
+Whatever the verdict, write it with a one-line reason in the unit's charter
+(or the skill or package README), pin defaults to exact versions, and treat a
+tool that cannot run as a reported gap, never a silent skip.
+
+**Done when** every external dependency in scope has a verdict and a reason.
+
 ## Steps
 
 1. **Read what exists.** Read every charter, glossary, ADR and architecture
