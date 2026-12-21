@@ -200,6 +200,8 @@ importers:
 
   packages/ledger: {}
 
+  packages/repo-profile: {}
+
   packages/skills-check: {}
 
 packages:

@@ -1,0 +1,38 @@
+{
+  "name": "@acharapakha/repo-profile",
+  "version": "0.1.0",
+  "description": "Extracts a repo's convention profile (package manager, runtime, linters, formatters, tests, CI) from its config files, with the source of every finding.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/repo-profile"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "repo-profile": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "agent",
+    "skills",
+    "conventions",
+    "repo",
+    "profile",
+    "config"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/repo-profile"
+}

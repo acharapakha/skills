@@ -27,6 +27,8 @@ Pick one route per agent; installing both gives you every skill twice.
 - `packages/ledger`: [`@acharapakha/ledger`](packages/ledger), the verbatim citation
   store and evidence ledger, published to npm. Skills call it with an exact
   version, e.g. `npx -y @acharapakha/ledger@0.1.0`.
+- `packages/repo-profile`: [`@acharapakha/repo-profile`](packages/repo-profile),
+  which extracts a repo's convention profile from its config files.
 - `packages/skills-check`: the check above (private).
 - A tool used by only one skill lives in that skill's folder instead
   (`skills/<name>/scripts/`).

@@ -9,5 +9,5 @@
   "repository": "https://github.com/acharapakha/skills",
   "license": "MIT",
   "keywords": ["engineering", "skills", "evidence", "state-machines", "security", "ux"],
-  "skills": ["./skills/clarify", "./skills/evidence-discipline"]
+  "skills": ["./skills/clarify", "./skills/evidence-discipline", "./skills/repo-ingest"]
 }
