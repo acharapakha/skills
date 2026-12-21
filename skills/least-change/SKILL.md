@@ -41,7 +41,8 @@ validation, authorisation or escaping there.
    modules, tools and conventions (its repo profile, if there is one). A new
    file, dependency, abstraction, option or layer names the concrete need it
    serves; one with a single user and no second in sight is inlined. Done when
-   every addition names its need.
+   every addition names its need. A new external dependency also gets the
+   direct-or-contract verdict from the domain-boundaries skill.
 3. **Judge each edge case** with the four questions, and write the verdict
    down (in the ledger, the PR description or a code comment where it would
    otherwise surprise a reader). Done when each case you noticed has a verdict.
