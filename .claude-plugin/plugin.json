@@ -8,12 +8,5 @@
   },
   "repository": "https://github.com/acharapakha/skills",
   "license": "MIT",
-  "keywords": [
-    "engineering",
-    "skills",
-    "evidence",
-    "state-machines",
-    "security",
-    "ux"
-  ]
+  "keywords": ["engineering", "skills", "evidence", "state-machines", "security", "ux"]
 }

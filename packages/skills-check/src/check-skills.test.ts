@@ -39,9 +39,7 @@ test("plugin.json that lists skills fails", () => {
 
 // Installers name the skill from frontmatter; a mismatch installs it twice or under the wrong name.
 test("a name that differs from its folder fails", () => {
-  const errors = checkSkills(
-    repo([], [{ folder: "skills/clarify", frontmatter: "name: other\ndescription: x" }]),
-  );
+  const errors = checkSkills(repo([], [{ folder: "skills/clarify", frontmatter: "name: other\ndescription: x" }]));
   assert.match(errors.join("\n"), /must equal folder name/);
 });
 
