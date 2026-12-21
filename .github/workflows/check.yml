@@ -16,13 +16,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run check
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Any known vulnerability in any dependency fails the build.
+      - run: pnpm audit --audit-level low
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm run check
       # Works with no Claude login (checked locally, ledger C-030).
-      - run: npx -y @anthropic-ai/claude-code@latest plugin validate .
+      - run: pnpm dlx @anthropic-ai/claude-code@latest plugin validate .

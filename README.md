@@ -23,7 +23,7 @@ Pick one route per agent; installing both gives you every skill twice.
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill. Every skill is listed in
-  `.claude-plugin/plugin.json`; `npm run check` fails if the two drift.
+  `.claude-plugin/plugin.json`; `pnpm run check` fails if the two drift.
 - Tools used by one skill live in `skills/<name>/scripts/`. Shared tools are
   published from [acharapakha/tools](https://github.com/acharapakha/tools) as
   `@acharapakha/*` packages and called with an exact version.
