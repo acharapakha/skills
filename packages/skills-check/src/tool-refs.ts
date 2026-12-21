@@ -24,7 +24,7 @@ export interface Verdict {
 export type Lookup = (ref: ToolRef) => "published" | "missing" | "unknown";
 
 const RUNNERS =
-  /(?:npx(?:\s+(?:-y|--yes))?|pnpm\s+dlx|bunx)\s+((?:@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*)@(\d+\.\d+\.\d+[0-9A-Za-z.-]*)/g;
+  /(?:npx(?:\s+(?:-y|--yes))?|pnpm\s+dlx|bunx)\s+((?:@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*)@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]*[0-9A-Za-z])?)/g;
 
 export function findToolRefs(text: string): ToolRef[] {
   const seen = new Map<string, ToolRef>();
@@ -83,11 +83,11 @@ if (import.meta.main) {
     console.error("usage: tool-refs.ts [repo-root] --skill <name>");
     process.exit(2);
   }
-  const root = args.find((a, i) => i !== at && i !== at + 1) ?? process.cwd();
+  const root = args.find((_, i) => i !== at && i !== at + 1) ?? process.cwd();
   const text = readFileSync(join(root, "skills", skill, "SKILL.md"), "utf8");
   const refs = findToolRefs(text);
   const local = workspaceVersions(root);
-  const gha = process.env["GITHUB_ACTIONS"] === "true";
+  const gha = process.env.GITHUB_ACTIONS === "true";
   let failed = false;
   for (const v of refs.map((r) => judge(r, npmLookup, local))) {
     if (v.level === "error") failed = true;

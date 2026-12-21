@@ -11,6 +11,7 @@ test("finds pins in npx, npx -y, pnpm dlx and bunx forms, once each", () => {
     "npx @acharapakha/ledger@0.1.0 add",
     "pnpm dlx some-tool@2.3.4-beta.1 run",
     "bunx other@1.0.0",
+    "Run npx -y @acharapakha/ledger@0.1.0.", // sentence-ending period is not part of the version
     "npx skills@latest add x", // a tag, not a pinned version
   ].join("\n");
   assert.deepEqual(findToolRefs(text), [

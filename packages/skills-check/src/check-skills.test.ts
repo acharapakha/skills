@@ -73,3 +73,17 @@ test("--skill checks only that skill, and fails if it does not exist", () => {
   assert.match(checkSkills(root, "broken").join("\n"), /must equal folder name/);
   assert.match(checkSkills(root, "missing").join("\n"), /no SKILL.md/);
 });
+
+// Formatters can strip a nested block's indentation; the YAML then silently changes meaning.
+test("an unknown top-level frontmatter key fails", () => {
+  const broken = {
+    folder: "skills/clarify",
+    frontmatter: "name: clarify\ndescription: x\nmetadata:\nadapted-from: somewhere",
+  };
+  assert.match(checkSkills(repo(["./skills/clarify"], [broken])).join("\n"), /unknown frontmatter key "adapted-from"/);
+  const flow = {
+    folder: "skills/clarify",
+    frontmatter: 'name: clarify\ndescription: x\nmetadata: { adapted-from: "somewhere" }',
+  };
+  assert.deepEqual(checkSkills(repo(["./skills/clarify"], [flow])), []);
+});

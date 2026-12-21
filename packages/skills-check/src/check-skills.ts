@@ -12,6 +12,24 @@ type PluginManifest = { readonly skills: readonly string[] };
 const SKIP_DIRS: ReadonlySet<string> = new Set([".git", "node_modules"]);
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+// Top-level keys of the Agent Skills format plus the ones Claude Code reads. Anything else
+// at column 0 usually means a nested block (e.g. metadata:) lost its indentation.
+const KNOWN_KEYS: ReadonlySet<string> = new Set([
+  "name",
+  "description",
+  "license",
+  "compatibility",
+  "metadata",
+  "allowed-tools",
+  "argument-hint",
+  "disable-model-invocation",
+  "user-invocable",
+  "model",
+  "context",
+  "agent",
+  "hooks",
+]);
+
 function findSkillFiles(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -76,6 +94,11 @@ export function checkSkills(root: string, only?: string): string[] {
     if (fm.name !== name) errors.push(`${folder}/SKILL.md: name "${fm.name ?? ""}" must equal folder name "${name}"`);
     if (!NAME_PATTERN.test(name)) errors.push(`${folder}: folder name must be lowercase words joined by hyphens`);
     if (!fm.description) errors.push(`${folder}/SKILL.md: description is required`);
+    for (const key of Object.keys(fm)) {
+      if (!KNOWN_KEYS.has(key)) {
+        errors.push(`${folder}/SKILL.md: unknown frontmatter key "${key}" (a nested block that lost its indentation?)`);
+      }
+    }
 
     const hasLicenseFile = existsSync(join(root, folder, "LICENSE"));
     const license = fm.license;
