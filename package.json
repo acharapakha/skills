@@ -9,9 +9,12 @@
   "scripts": {
     "build": "pnpm -r build",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test 'packages/*/src/**/*.test.ts'"
+    "test": "node --test 'packages/*/src/**/*.test.ts'",
+    "lint": "biome ci .",
+    "format": "biome check --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   },

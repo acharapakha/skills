@@ -25,7 +25,10 @@ export function addCitation(
   for (const m of fileText.matchAll(heading)) max = Math.max(max, Number(m[1]));
   const id = `U-${stamp}-${String(max + 1).padStart(2, "0")}`;
 
-  const quoted = body.split("\n").map((line) => (line === "" ? ">" : `> ${line}`)).join("\n");
+  const quoted = body
+    .split("\n")
+    .map((line) => (line === "" ? ">" : `> ${line}`))
+    .join("\n");
   const note = context?.trim() ? `\n\n(Context: ${context.trim()})` : "";
   const sep = fileText.endsWith("\n") ? "\n" : "\n\n";
   return { ok: true, value: { text: `${fileText}${sep}### ${id}\n${quoted}${note}\n`, id } };

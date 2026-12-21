@@ -1,10 +1,11 @@
 // Black-box tests through the CLI, the interface skills call.
+
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import assert from "node:assert/strict";
 
 const CLI = join(import.meta.dirname, "cli.ts");
 
@@ -37,7 +38,10 @@ function workspace(): { dir: string; ledger: string; citations: string } {
 }
 
 function run(ws: { ledger: string; citations: string }, args: readonly string[], input = "") {
-  const r = spawnSync(process.execPath, [CLI, ...args, "--ledger", ws.ledger, "--citations", ws.citations], { input, encoding: "utf8" });
+  const r = spawnSync(process.execPath, [CLI, ...args, "--ledger", ws.ledger, "--citations", ws.citations], {
+    input,
+    encoding: "utf8",
+  });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
@@ -62,7 +66,17 @@ test("cite numbers after the highest existing ID in that day's file", () => {
 // An entry lands in its own kind's table with the next ID, escaped so the table stays intact.
 test("add appends a claim under the claims table with the next ID", () => {
   const ws = workspace();
-  const r = run(ws, ["add", "--kind", "claim", "--statement", "a | b", "--evidence", "npm view x", "--status", "verified"]);
+  const r = run(ws, [
+    "add",
+    "--kind",
+    "claim",
+    "--statement",
+    "a | b",
+    "--evidence",
+    "npm view x",
+    "--status",
+    "verified",
+  ]);
   assert.equal(r.out, "C-010\n");
   const lines = readFileSync(ws.ledger, "utf8").split("\n");
   const at = lines.indexOf("| C-010 | a \\| b | npm view x | verified |");
@@ -83,16 +97,32 @@ test("supersedes must name an existing entry", () => {
   const ws = workspace();
   const bad = run(ws, ["add", "--kind", "decision", "--statement", "x", "--evidence", "U-1", "--supersedes", "D-099"]);
   assert.equal(bad.code, 1);
-  const good = run(ws, ["add", "--kind", "decision", "--statement", "Use JSON.", "--evidence", "U-2", "--supersedes", "D-001"]);
+  const good = run(ws, [
+    "add",
+    "--kind",
+    "decision",
+    "--statement",
+    "Use JSON.",
+    "--evidence",
+    "U-2",
+    "--supersedes",
+    "D-001",
+  ]);
   assert.equal(good.out, "D-002\n");
-  assert.match(readFileSync(ws.ledger, "utf8"), /\| D-002 \| Supersedes D-001\. Use JSON\. \| U-2 \| user-confirmed \|/);
+  assert.match(
+    readFileSync(ws.ledger, "utf8"),
+    /\| D-002 \| Supersedes D-001\. Use JSON\. \| U-2 \| user-confirmed \|/,
+  );
 });
 
 // The one allowed in-place edit is the suggestion transition pending -> accepted|rejected.
 test("resolve moves a pending suggestion once, and never edits claims", () => {
   const ws = workspace();
   assert.equal(run(ws, ["resolve", "S-001", "accepted", "--by", "D-001"]).code, 0);
-  assert.match(readFileSync(ws.ledger, "utf8"), /\| S-001 \| Add branch protection\. \| judgment \| accepted \(D-001\) \|/);
+  assert.match(
+    readFileSync(ws.ledger, "utf8"),
+    /\| S-001 \| Add branch protection\. \| judgment \| accepted \(D-001\) \|/,
+  );
   assert.match(run(ws, ["resolve", "S-001", "rejected", "--by", "D-001"]).err, /only a pending suggestion/);
   assert.match(run(ws, ["resolve", "C-001", "accepted", "--by", "D-001"]).err, /superseded, not edited/);
 });
@@ -100,9 +130,24 @@ test("resolve moves a pending suggestion once, and never edits claims", () => {
 // Finding open items is the main read path; an item a later entry replaced is no longer open.
 test("query filters by status and kind, and hides superseded entries unless --all", () => {
   const ws = workspace();
-  assert.equal(run(ws, ["query", "--status", "unverified"]).out, "| C-009 | Something old. | memory | **unverified** |\n");
+  assert.equal(
+    run(ws, ["query", "--status", "unverified"]).out,
+    "| C-009 | Something old. | memory | **unverified** |\n",
+  );
   assert.equal(run(ws, ["query", "--kind", "suggestion"]).out.startsWith("| S-001 |"), true);
-  run(ws, ["add", "--kind", "claim", "--statement", "Checked now.", "--evidence", "test run", "--status", "verified", "--supersedes", "C-009"]);
+  run(ws, [
+    "add",
+    "--kind",
+    "claim",
+    "--statement",
+    "Checked now.",
+    "--evidence",
+    "test run",
+    "--status",
+    "verified",
+    "--supersedes",
+    "C-009",
+  ]);
   assert.equal(run(ws, ["query", "--status", "unverified"]).out, "");
   assert.match(run(ws, ["query", "--status", "unverified", "--all"]).out, /C-009/);
 });

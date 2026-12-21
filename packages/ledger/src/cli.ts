@@ -5,15 +5,15 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { addCitation, getCitation, newCitationFile } from "./citations.ts";
 import {
+  type AddInput,
   addEntry,
   EVIDENCE_STATUSES,
-  KINDS,
-  queryEntries,
-  resolveSuggestion,
-  type AddInput,
   type EvidenceStatus,
+  KINDS,
   type Kind,
+  queryEntries,
   type Result,
+  resolveSuggestion,
 } from "./ledger.ts";
 
 const USAGE = `Usage: ledger <command> [options]
@@ -108,7 +108,8 @@ function main(argv: readonly string[]): void {
         const verifyBy = values["verify-by"];
         input = { ...base, kind, status, ...(verifyBy === undefined ? {} : { verifyBy }) };
       } else {
-        if (values.status !== undefined) die(`a ${kind} takes no --status: it starts as ${kind === "decision" ? "user-confirmed" : "pending"}`);
+        if (values.status !== undefined)
+          die(`a ${kind} takes no --status: it starts as ${kind === "decision" ? "user-confirmed" : "pending"}`);
         input = { ...base, kind };
       }
       const { text, id } = unwrap(addEntry(read(values.ledger), input));
@@ -118,7 +119,8 @@ function main(argv: readonly string[]): void {
     }
     case "resolve": {
       const [id, outcome] = rest;
-      if (id === undefined || (outcome !== "accepted" && outcome !== "rejected")) die("usage: resolve <S-ID> accepted|rejected --by <ID>");
+      if (id === undefined || (outcome !== "accepted" && outcome !== "rejected"))
+        die("usage: resolve <S-ID> accepted|rejected --by <ID>");
       const text = unwrap(resolveSuggestion(read(values.ledger), id, outcome, values.by ?? ""));
       writeFileSync(values.ledger, text);
       process.stdout.write(`${id} ${outcome}\n`);

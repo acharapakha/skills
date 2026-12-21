@@ -12,7 +12,13 @@ export type EvidenceStatus = "verified" | "user-confirmed" | "reported" | "unver
 export type SuggestionStatus = "pending" | "accepted" | "rejected";
 
 export const KINDS: readonly Kind[] = ["claim", "decision", "suggestion", "interpretation"];
-export const EVIDENCE_STATUSES: readonly EvidenceStatus[] = ["verified", "user-confirmed", "reported", "unverified", "refuted"];
+export const EVIDENCE_STATUSES: readonly EvidenceStatus[] = [
+  "verified",
+  "user-confirmed",
+  "reported",
+  "unverified",
+  "refuted",
+];
 
 const PREFIX: Readonly<Record<Kind, string>> = { claim: "C", decision: "D", suggestion: "S", interpretation: "I" };
 const ROW = /^\| ([A-Z])-(\d+) \|/;
@@ -85,7 +91,8 @@ export function addEntry(text: string, entry: AddInput): Result<{ text: string; 
   if (last < 0) return fail(`the ledger has no ${entry.kind} table (no ${prefix}- rows); add one first`);
 
   const id = `${prefix}-${String(max + 1).padStart(3, "0")}`;
-  const statement = entry.supersedes === undefined ? entry.statement : `Supersedes ${entry.supersedes}. ${entry.statement}`;
+  const statement =
+    entry.supersedes === undefined ? entry.statement : `Supersedes ${entry.supersedes}. ${entry.statement}`;
   const row = `| ${id} | ${cell(statement)} | ${cell(entry.evidence)} | ${status.value} |`;
   lines.splice(last + 1, 0, row);
   return { ok: true, value: { text: lines.join("\n"), id } };
@@ -127,7 +134,9 @@ export function queryEntries(text: string, filter: QueryFilter): string[] {
   const needle = filter.text?.toLowerCase();
   const lines = text.split("\n");
   const superseded = new Set(
-    lines.filter((line) => ROW.test(line)).flatMap((line) => [...line.matchAll(/Supersedes ([A-Z]-\d+)/g)].map((m) => m[1] ?? "")),
+    lines
+      .filter((line) => ROW.test(line))
+      .flatMap((line) => [...line.matchAll(/Supersedes ([A-Z]-\d+)/g)].map((m) => m[1] ?? "")),
   );
   return lines.filter((line) => {
     const m = ROW.exec(line);

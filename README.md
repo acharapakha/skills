@@ -3,8 +3,8 @@
 Deterministic tools that agent skills call, published as `@acharapakha/*`
 packages on npm. Skills pin an exact version, e.g. `npx -y @acharapakha/ledger@0.1.0`.
 
-| Package | What it does |
-|---|---|
+| Package                                  | What it does                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
 | [`@acharapakha/ledger`](packages/ledger) | Verbatim citation store and append-only evidence ledger, kept as Markdown. |
 
 Tools used by only one skill live in that skill's folder in
