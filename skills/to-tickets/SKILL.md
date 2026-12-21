@@ -1,7 +1,7 @@
 ---
 
 name: to-tickets
-description: Break a spec into atomic tickets with explicit blockers and parallel waves, then create them in Linear or write a Markdown plan to import. Use when a spec or plan is ready to implement, or when planning work for several agents in parallel.
+description: Break a spec into atomic tickets with explicit blockers and parallel waves, then publish them to the user's tracker or as a plan to import. Use when a spec or plan is ready to implement, or when planning work for several agents in parallel.
 metadata: { adapted-from: "mattpocock/skills skills/engineering/to-tickets/SKILL.md (MIT, commit 6634aff3416b6cd9cc6ac825ab68349096ff35eb)" }
 ---
 
@@ -62,11 +62,12 @@ input format. It reads the plan only.
    through the clarify skill. Apply the answers and repeat step 5. Done when
    the reviewer approves.
 
-7. **Publish.** Through the [tracker](#publish-to-the-tracker) when Linear
-   tools are available, otherwise as a [Markdown plan](#publish-as-a-markdown-plan).
-   A tracker shows text to everyone who can see it: write only what that
-   audience may read, and redact secrets. Done when every ticket exists in
-   one of the two forms with its blockers.
+7. **Publish.** Follow the [tracker contract](tracker-contract.md): bind
+   the tracker tool the user has to its operations, or use its file
+   implementation when there is none. A tracker shows text to everyone who
+   can see it: write only what that audience may read, and redact secrets.
+   Done when the contract's verify step passes and every missing capability
+   is reported.
 
 8. **Record.** Record the plan with the evidence-discipline skill: the spec,
    the tool command and its output, and where the tickets now live. Done when
@@ -101,43 +102,17 @@ instead. A snippet belongs in a ticket only when it encodes a decision more
 precisely than prose (a state union and its transitions, a schema, a type);
 mark where it came from.
 
-## Publish to the tracker
-
-Use the Linear tools the agent has (issue create, update, search, relations).
-The tickets are the same as in the template; only the edges change shape.
-
-1. **Target.** Find the team and project with the tools, and confirm them
-   with the user unless the task named them. Never guess a team.
-2. **Duplicates.** Search the project for each title first. An existing
-   match is updated or reported, never created twice.
-3. **Create in wave order**, wave 1 first, so each blocker already exists and
-   can be referenced (relations usually take the issue's internal id, not its
-   readable key). Put the template's text in the description.
-4. **Edges.** Set each blocker as a native "blocked by" relation. If the tools
-   cannot set relations, keep the **Blocked by** line with the identifiers.
-   When the spec is itself an issue, make each ticket its sub-issue; leave the
-   parent unchanged.
-5. **Verify.** Read every created issue back and compare its relations with
-   the plan. Done when they match and the plan JSON holds each ticket's
-   tracker identifier.
-
-## Publish as a Markdown plan
-
-Write two files where the project keeps plans (ask if it keeps none):
-`<slug>.tickets.json`, the checked plan, and `<slug>.tickets.md`, the wave
-table followed by every ticket in the template's form, in wave order. A human
-imports them into any tracker, creating blockers first. Done when both files
-exist and the tool exits 0 on the JSON.
-
 ## Changes from the source
 
 - Every ticket carries acceptance criteria, black-box test seams, its place
   (domain, feature or module) and links to spec sections and evidence IDs.
 - Blockers are checked by a tool (unknown ids, cycles) and layered into
   waves, so parallel work is explicit rather than read off the graph.
-- The tracker path targets Linear tools and checks for duplicates and
-  verifies relations after creating; the local path is a Markdown plan plus
-  its JSON graph, instead of one file per ticket.
+- Publishing goes through a tracker contract instead of a configured
+  tracker. Any connector that implements it works, missing capabilities
+  degrade visibly, and the default is a Markdown plan plus its JSON graph
+  rather than one file per ticket. Duplicates are checked first, and
+  relations are verified after creating.
 - The user quiz became a review gate: the user, or the gate the process
   names.
 - The ban on file paths became a rule: evidence paths and stable interfaces
