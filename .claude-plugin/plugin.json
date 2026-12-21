@@ -17,6 +17,7 @@
     "ux"
   ],
   "skills": [
+    "./skills/clarify",
     "./skills/evidence-discipline"
   ]
 }
