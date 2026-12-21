@@ -38,6 +38,8 @@ Pick one route per agent; installing both gives you every skill twice.
   which lists every test with its justification, environment and audit signals.
 - `packages/ci-cost`: [`@acharapakha/ci-cost`](packages/ci-cost), which estimates
   CI cost per trigger (jobs, critical path, billed minutes) from workflow files.
+- `packages/contrast`: [`@acharapakha/contrast`](packages/contrast), the WCAG
+  contrast ratio and AA/AAA verdicts for colour pairs, without a browser.
 - `packages/skills-check`: the check above (private).
 - `packages/boundary-gate`: tests the `boundary-enforcement` skill's
   dependency-cruiser config against a fixture (private).
