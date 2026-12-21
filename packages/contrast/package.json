@@ -1,0 +1,39 @@
+{
+  "name": "@acharapakha/contrast",
+  "version": "0.1.0",
+  "description": "WCAG 2.x contrast ratio for a foreground and background colour (hex, rgb(), hsl(), with alpha), with AA and AAA pass/fail for text, large text and UI components. No browser.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/contrast"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "contrast": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "wcag",
+    "contrast",
+    "accessibility",
+    "a11y",
+    "color",
+    "agent",
+    "skills"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/contrast"
+}
