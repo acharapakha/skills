@@ -7,15 +7,17 @@
     "node": ">=26"
   },
   "scripts": {
-    "check": "node scripts/check-skills.ts",
-    "test": "node --test scripts/*.test.ts",
-    "typecheck": "tsc",
     "lint": "biome ci .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "check": "turbo run check"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@types/node": "^26.6.12",
+    "turbo": "^2.11.17",
     "typescript": "^7.1.2"
   },
   "packageManager": "pnpm@12.30.1"

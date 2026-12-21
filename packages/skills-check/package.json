@@ -1,0 +1,11 @@
+{
+  "name": "@acharapakha/skills-check",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "check": "node src/check-skills.ts ../..",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  }
+}

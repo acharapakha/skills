@@ -1,9 +1,9 @@
 # skills
 
-Agent skills for evidence-driven engineering: clarifying requirements,
-state modeling, domain boundaries, least change, TDD, review, security and UX.
+Agent skills for evidence-driven engineering, and the deterministic tools they
+call. One pnpm + Turborepo monorepo.
 
-## Install
+## Install the skills
 
 Claude Code (plugin):
 
@@ -24,9 +24,17 @@ Pick one route per agent; installing both gives you every skill twice.
 
 - `skills/<name>/SKILL.md`: one folder per skill. Every skill is listed in
   `.claude-plugin/plugin.json`; `pnpm run check` fails if the two drift.
-- Tools used by one skill live in `skills/<name>/scripts/`. Shared tools are
-  published from [acharapakha/tools](https://github.com/acharapakha/tools) as
-  `@acharapakha/*` packages and called with an exact version.
+- `packages/ledger`: [`@acharapakha/ledger`](packages/ledger), the verbatim citation
+  store and evidence ledger, published to npm. Skills call it with an exact
+  version, e.g. `npx -y @acharapakha/ledger@0.1.0`.
+- `packages/skills-check`: the check above (private).
+- A tool used by only one skill lives in that skill's folder instead
+  (`skills/<name>/scripts/`).
+
+## Develop
+
+Node 26 (`.nvmrc`) and pnpm. `pnpm install`, then `pnpm run lint`,
+`pnpm run typecheck`, `pnpm run test`, `pnpm run build`, `pnpm run check`.
 
 ## License
 

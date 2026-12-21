@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/acharapakha/tools.git",
+    "url": "git+https://github.com/acharapakha/skills.git",
     "directory": "packages/ledger"
   },
   "engines": {
@@ -21,7 +21,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
   },
   "keywords": [
     "agent",
@@ -30,5 +32,5 @@
     "ledger",
     "citations"
   ],
-  "homepage": "https://github.com/acharapakha/tools/tree/main/packages/ledger"
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/ledger"
 }
