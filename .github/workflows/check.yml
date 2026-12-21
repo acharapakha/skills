@@ -9,24 +9,91 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  check:
+  install:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          check-latest: true
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Any known vulnerability in any dependency fails the build.
+          mode: install
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Reads only the lockfile; any known vulnerability fails.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
       - run: pnpm audit --audit-level low
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: install
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
+      - run: pnpm run lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: install
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
       - run: pnpm run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: install
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
       - run: pnpm test
+
+  skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: install
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
       - run: pnpm run check
-      # Works with no Claude login (checked locally, ledger C-030).
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Needs no Claude login (ledger C-030).
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
       - run: pnpm dlx @anthropic-ai/claude-code@latest plugin validate .

@@ -1,4 +1,5 @@
 ---
+
 name: evidence-discipline
 description: Evidence trail for every claim and decision. Use when a user message carries requirements, decisions or answers; before stating anything as fact; when correcting an earlier claim; when proposing or settling a suggestion.
 ---

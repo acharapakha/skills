@@ -71,14 +71,15 @@ export function checkSkills(root: string): string[] {
       errors.push(`${folder}/SKILL.md: missing frontmatter`);
       continue;
     }
-    if (fm["name"] !== name) errors.push(`${folder}/SKILL.md: name "${fm["name"] ?? ""}" must equal folder name "${name}"`);
+    if (fm.name !== name) errors.push(`${folder}/SKILL.md: name "${fm.name ?? ""}" must equal folder name "${name}"`);
     if (!NAME_PATTERN.test(name)) errors.push(`${folder}: folder name must be lowercase words joined by hyphens`);
-    if (!fm["description"]) errors.push(`${folder}/SKILL.md: description is required`);
+    if (!fm.description) errors.push(`${folder}/SKILL.md: description is required`);
 
     const hasLicenseFile = existsSync(join(root, folder, "LICENSE"));
-    const license = fm["license"];
+    const license = fm.license;
     if (hasLicenseFile && !license) errors.push(`${folder}: has a LICENSE file, so frontmatter needs license:`);
-    if (license && license !== "MIT" && !hasLicenseFile) errors.push(`${folder}: license ${license} needs its own LICENSE file`);
+    if (license && license !== "MIT" && !hasLicenseFile)
+      errors.push(`${folder}: license ${license} needs its own LICENSE file`);
   }
 
   for (const folder of onDisk) {

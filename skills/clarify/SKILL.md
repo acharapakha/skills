@@ -1,4 +1,5 @@
 ---
+
 name: clarify
 description: Resolve open questions through a ladder (knowledge, then principles, then the user) before building. Use when requirements are ambiguous, when a design or implementation choice is open, or when you are about to ask the user something.
 ---

@@ -9,9 +9,12 @@
   "scripts": {
     "check": "node scripts/check-skills.ts",
     "test": "node --test scripts/*.test.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "lint": "biome ci .",
+    "format": "biome check --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   },

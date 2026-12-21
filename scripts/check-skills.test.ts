@@ -1,9 +1,10 @@
 // Black-box tests: build a tiny repo on disk, run the check, read the errors.
+
+import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import assert from "node:assert/strict";
 import { checkSkills } from "./check-skills.ts";
 
 type Skill = { readonly folder: string; readonly frontmatter: string; readonly license?: boolean };
@@ -20,7 +21,10 @@ function repo(listed: readonly string[], skills: readonly Skill[]): string {
   return root;
 }
 
-const ok = (name: string): Skill => ({ folder: `skills/${name}`, frontmatter: `name: ${name}\ndescription: Does a thing.` });
+const ok = (name: string): Skill => ({
+  folder: `skills/${name}`,
+  frontmatter: `name: ${name}\ndescription: Does a thing.`,
+});
 
 // Guards against a false alarm that would block every release.
 test("a listed, well-formed skill passes", () => {
@@ -41,7 +45,9 @@ test("a listed folder without SKILL.md fails", () => {
 
 // Installers name the skill from frontmatter; a mismatch installs it twice or under the wrong name.
 test("a name that differs from its folder fails", () => {
-  const errors = checkSkills(repo(["./skills/clarify"], [{ folder: "skills/clarify", frontmatter: "name: other\ndescription: x" }]));
+  const errors = checkSkills(
+    repo(["./skills/clarify"], [{ folder: "skills/clarify", frontmatter: "name: other\ndescription: x" }]),
+  );
   assert.match(errors.join("\n"), /must equal folder name/);
 });
 
