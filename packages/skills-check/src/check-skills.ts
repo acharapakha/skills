@@ -1,13 +1,13 @@
 // Checks that the two install routes ship the same, well-formed skills.
-// skills.sh ships every SKILL.md it finds; the Claude Code plugin ships only
-// the folders listed in .claude-plugin/plugin.json. This keeps them in step.
+// skills.sh ships every SKILL.md it finds; the Claude Code plugin scans skills/ by
+// default, and a `skills` list in plugin.json only adds to that scan (it would load
+// listed skills twice). So every skill lives at skills/<name>/ and plugin.json has no list.
 // Usage: node src/check-skills.ts [repo-root] [--skill <name>]
 // With --skill, only that skill is checked (CI runs one job per skill).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 type Frontmatter = Readonly<Record<string, string>>;
-type PluginManifest = { readonly skills: readonly string[] };
 
 const SKIP_DIRS: ReadonlySet<string> = new Set([".git", "node_modules"]);
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -57,22 +57,18 @@ function readFrontmatter(text: string): Frontmatter | undefined {
   return fields;
 }
 
-function readManifest(root: string): PluginManifest | string {
+/** An error if plugin.json lists skills: the default skills/ scan already covers them. */
+function manifestError(root: string): string | undefined {
   const raw: unknown = JSON.parse(readFileSync(join(root, ".claude-plugin/plugin.json"), "utf8"));
-  if (typeof raw !== "object" || raw === null || !("skills" in raw)) return "plugin.json has no skills array";
-  const skills: unknown = raw.skills;
-  if (!Array.isArray(skills) || !skills.every((s): s is string => typeof s === "string")) {
-    return "plugin.json skills must be an array of strings";
-  }
-  return { skills };
+  if (typeof raw !== "object" || raw === null) return "plugin.json must be a JSON object";
+  if ("skills" in raw) return "plugin.json must not list skills: Claude Code scans skills/ by default";
+  return undefined;
 }
 
 export function checkSkills(root: string, only?: string): string[] {
   const errors: string[] = [];
-  const manifest = readManifest(root);
-  if (typeof manifest === "string") return [manifest];
-
-  const listed = new Set(manifest.skills.map((p) => p.replace(/^\.\//, "").replace(/\/$/, "")));
+  const manifest = manifestError(root);
+  if (manifest !== undefined) errors.push(manifest);
   const onDisk = new Set<string>();
 
   for (const file of findSkillFiles(root)) {
@@ -107,18 +103,7 @@ export function checkSkills(root: string, only?: string): string[] {
       errors.push(`${folder}: license ${license} needs its own LICENSE file`);
   }
 
-  if (only !== undefined) {
-    const folder = `skills/${only}`;
-    if (!onDisk.has(folder)) return [...errors, `${folder}: no SKILL.md`];
-    if (!listed.has(folder)) errors.push(`${folder}: not listed in .claude-plugin/plugin.json`);
-    return errors;
-  }
-  for (const folder of onDisk) {
-    if (!listed.has(folder)) errors.push(`${folder}: not listed in .claude-plugin/plugin.json`);
-  }
-  for (const folder of listed) {
-    if (!onDisk.has(folder)) errors.push(`plugin.json lists ${folder}, which has no SKILL.md`);
-  }
+  if (only !== undefined && !onDisk.has(`skills/${only}`)) errors.push(`skills/${only}: no SKILL.md`);
   return errors;
 }
 
@@ -135,6 +120,6 @@ if (import.meta.main) {
   for (const e of errors) console.error(`✗ ${e}`);
   if (errors.length > 0) process.exit(1);
   console.log(
-    only === undefined ? "✓ skills and plugin.json are in step" : `✓ skills/${only} is well-formed and listed`,
+    only === undefined ? "✓ every skill is well-formed and plugin.json lists none" : `✓ skills/${only} is well-formed`,
   );
 }

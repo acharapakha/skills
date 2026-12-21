@@ -83,7 +83,7 @@ test("add appends a claim under the claims table with the next ID", () => {
   assert.equal(lines[at - 1]?.startsWith("| C-009 |"), true);
 });
 
-// EV-9: an unchecked claim must say what would verify it; refusing leaves the ledger untouched.
+// An unchecked claim must say what would verify it; refusing leaves the ledger untouched.
 test("an unverified claim without --verify-by is refused and nothing is written", () => {
   const ws = workspace();
   const r = run(ws, ["add", "--kind", "claim", "--statement", "x", "--evidence", "memory", "--status", "unverified"]);

@@ -68,7 +68,7 @@ function initialStatus(entry: AddInput): Result<string> {
     case "claim":
     case "interpretation": {
       if (entry.status !== "unverified") return { ok: true, value: entry.status };
-      // EV-9: an unchecked claim says what would verify it.
+      // An unchecked claim says what would verify it.
       if (!entry.verifyBy?.trim()) return fail("status unverified needs --verify-by: what would verify it");
       return { ok: true, value: `**unverified**: ${entry.verifyBy.trim()}` };
     }

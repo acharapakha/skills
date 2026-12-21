@@ -137,7 +137,7 @@ test("Python repo: ruff, black, mypy, pytest and requires-python from pyproject.
   assert.ok(!p.gaps.includes("lint"));
 });
 
-// Why: gaps are how the factory knows where its defaults apply (EN-21); an empty repo must report them all.
+// Why: gaps are how the factory knows where its defaults apply; an empty repo must report them all.
 test("empty folder: every core category is a gap and nothing is invented", () => {
   const p = profile(repoWith({}));
   assert.deepEqual(p.findings, []);

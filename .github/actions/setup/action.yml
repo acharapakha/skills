@@ -10,8 +10,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v6
-    - uses: actions/setup-node@v7
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       id: node
       with:
         node-version-file: .nvmrc
@@ -22,7 +22,7 @@ runs:
       run: echo "key=node-modules-${RUNNER_OS}-${RUNNER_ARCH}-node${{ steps.node.outputs.node-version }}-pnpm$(pnpm --version)-${{ hashFiles('pnpm-lock.yaml', '**/package.json', '!**/node_modules/**') }}" >> "$GITHUB_OUTPUT"
     - if: inputs.mode == 'install'
       id: cache
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           node_modules
@@ -33,7 +33,7 @@ runs:
       shell: bash
       run: pnpm install --frozen-lockfile
     - if: inputs.mode == 'restore'
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           node_modules
