@@ -32,6 +32,8 @@ Pick one route per agent; installing both gives you every skill twice.
 - `packages/ticket-graph`: [`@acharapakha/ticket-graph`](packages/ticket-graph),
   which checks a ticket plan's blockers for errors and cycles and prints its
   parallel waves.
+- `packages/statechart`: [`@acharapakha/statechart`](packages/statechart), which
+  validates, simulates and draws a state machine kept as a JSON file.
 - `packages/skills-check`: the check above (private).
 - A tool used by only one skill lives in that skill's folder instead
   (`skills/<name>/scripts/`).
