@@ -1,12 +1,16 @@
 name: discover
 description: >
   Lists the workspace packages (from pnpm) and the skills (skills/<name>/SKILL.md)
-  as JSON matrices. A package entry is {name, dir, id, publishable, scripts, bins}.
+  as JSON matrices. A package entry is {name, version, dir, id, publishable, scripts, bins};
+  releases lists the publishable ones that have a build script.
   Needs pnpm and jq on the runner.
 outputs:
   packages:
     description: JSON array of package entries
     value: ${{ steps.list.outputs.packages }}
+  releases:
+    description: JSON array of the publishable package entries that build a tarball
+    value: ${{ steps.list.outputs.releases }}
   skills:
     description: JSON array of skill folder names
     value: ${{ steps.list.outputs.skills }}
@@ -26,6 +30,7 @@ runs:
                 rel="${dir#"$root"/}"
                 jq -c --arg dir "$rel" '{
                   name,
+                  version,
                   dir: $dir,
                   id: ($dir | split("/") | last),
                   publishable: ((.private // false) | not),
@@ -44,7 +49,9 @@ runs:
               | awk -F/ '{print $2}' | sort | jq -Rsc 'split("\n") | map(select(. != ""))'
           )"
         fi
+        releases="$(echo "$packages" | jq -c '[.[] | select(.publishable and (.scripts | index("build")))]')"
         echo "packages=$packages" >> "$GITHUB_OUTPUT"
+        echo "releases=$releases" >> "$GITHUB_OUTPUT"
         echo "skills=$skills" >> "$GITHUB_OUTPUT"
         echo "packages: $packages"
         echo "skills: $skills"

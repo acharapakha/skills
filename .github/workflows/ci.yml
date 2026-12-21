@@ -6,6 +6,8 @@ name: ci
 #             └── skill / <each skill>: validate → tools ── plugin
 #   audit (lockfile only, runs at once)
 #                                          all of them ── ci-ok (the one required check)
+#   on main only: ci-ok ── release / <each publishable package> (publishes the tarball this
+#   run built and smoke-tested, when its version is not on npm yet)
 #
 # New packages and skills join the graph on their own: prepare discovers them, and
 # each runs the same template (package.yml, skill.yml).
@@ -28,6 +30,7 @@ jobs:
     # list the workspace packages and skills for the matrices below.
     outputs:
       packages: ${{ steps.discover.outputs.packages }}
+      releases: ${{ steps.discover.outputs.releases }}
       skills: ${{ steps.discover.outputs.skills }}
     steps:
       - uses: actions/checkout@v7
@@ -118,3 +121,57 @@ jobs:
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           echo "$NEEDS" | jq -e '.prepare.result == "success" and all(.[]; .result == "success" or .result == "skipped")' > /dev/null
+
+  release:
+    # npm trusted publishing (OIDC, no token): npm checks this file's name (ci.yml), the
+    # "npm" environment (main only) and the repo. Provenance is added automatically.
+    # A version already on npm is skipped, so bumping "version" is what releases.
+    needs: [prepare, ci-ok]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ci-ok.result == 'success' && needs.prepare.outputs.releases != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.prepare.outputs.releases) }}
+    name: release (${{ matrix.package.id }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - id: check
+        env:
+          NAME: ${{ matrix.package.name }}
+          SPEC: ${{ matrix.package.name }}@${{ matrix.package.version }}
+        run: |
+          npm --version
+          if npm view "$SPEC" version > /dev/null 2>&1; then
+            echo "$SPEC is already on npm: nothing to release."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif ! npm view "$NAME" name > /dev/null 2>&1; then
+            # Trusted publishing is set per existing package: the first publish is a human step.
+            echo "::notice title=First publish is manual::$SPEC is a new package. Publish it once by hand, then add this repo as its trusted publisher on npmjs.com."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.publish == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: tarball-${{ matrix.package.id }}
+          path: ${{ runner.temp }}/pack
+      - if: steps.check.outputs.publish == 'true'
+        working-directory: ${{ runner.temp }}/pack
+        run: npm publish ./*.tgz --access public
