@@ -2,9 +2,21 @@
   "name": "acharapakha-skills",
   "version": "0.1.0",
   "description": "Agent skills for evidence-driven engineering: clarifying, state modeling, domain boundaries, least change, TDD, review, security and UX.",
-  "author": { "name": "acharapakha", "url": "https://github.com/acharapakha" },
+  "author": {
+    "name": "acharapakha",
+    "url": "https://github.com/acharapakha"
+  },
   "repository": "https://github.com/acharapakha/skills",
   "license": "MIT",
-  "keywords": ["engineering", "skills", "evidence", "state-machines", "security", "ux"],
-  "skills": []
+  "keywords": [
+    "engineering",
+    "skills",
+    "evidence",
+    "state-machines",
+    "security",
+    "ux"
+  ],
+  "skills": [
+    "./skills/evidence-discipline"
+  ]
 }
