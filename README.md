@@ -12,7 +12,7 @@ Tools used by only one skill live in that skill's folder in
 
 ## Develop
 
-Node 24 or later. `npm ci`, then `npm run typecheck`, `npm test`, `npm run build`.
+Node 26 (`.nvmrc`) and pnpm. `pnpm install`, then `pnpm run typecheck`, `pnpm test`, `pnpm run build`.
 
 ## License
 
