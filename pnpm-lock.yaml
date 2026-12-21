@@ -204,6 +204,8 @@ importers:
 
   packages/skills-check: {}
 
+  packages/ticket-graph: {}
+
 packages:
 
   '@biomejs/biome@2.6.11':
