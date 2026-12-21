@@ -1,0 +1,38 @@
+{
+  "name": "@acharapakha/test-inventory",
+  "version": "0.1.0",
+  "description": "Lists every test in a JS/TS repo with its justification comment, its file's runner and environment, and the signals a test audit needs: DOM use, mocks of internal modules, call assertions and relative imports.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/test-inventory"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "test-inventory": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "agent",
+    "skills",
+    "tests",
+    "audit",
+    "tdd",
+    "inventory"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/test-inventory"
+}
