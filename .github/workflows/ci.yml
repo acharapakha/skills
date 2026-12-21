@@ -19,7 +19,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR runs are cancelled; runs on main finish, so a release is never cut off.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   TURBO_TELEMETRY_DISABLED: 1
 jobs:
