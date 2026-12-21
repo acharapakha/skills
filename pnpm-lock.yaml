@@ -204,6 +204,12 @@ importers:
         specifier: ^18.9.1
         version: 18.9.1
 
+  packages/ci-cost:
+    dependencies:
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+
   packages/ledger: {}
 
   packages/repo-profile: {}
@@ -629,6 +635,11 @@ packages:
     engines: {node: ^22.13||^24||>=26}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
 snapshots:
 
   '@biomejs/biome@2.6.11':
@@ -946,3 +957,5 @@ snapshots:
   undici-types@8.9.0: {}
 
   watskeburt@6.0.0: {}
+
+  yaml@2.9.1: {}

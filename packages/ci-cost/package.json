@@ -1,0 +1,41 @@
+{
+  "name": "@acharapakha/ci-cost",
+  "version": "0.1.0",
+  "description": "Estimates a repo's GitHub Actions cost per trigger from its workflows: job count, critical-path stages and billed runner minutes, with an optional run history for durations.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/ci-cost"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "ci-cost": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "agent",
+    "skills",
+    "ci",
+    "github-actions",
+    "cost",
+    "efficiency"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/ci-cost",
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}
