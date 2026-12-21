@@ -1,0 +1,38 @@
+{
+  "name": "@acharapakha/ticket-graph",
+  "version": "0.1.0",
+  "description": "Checks a ticket dependency graph (unknown or missing blockers, duplicates, cycles) and prints its parallel waves.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/ticket-graph"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "ticket-graph": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "agent",
+    "skills",
+    "tickets",
+    "dependencies",
+    "dag",
+    "parallel"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/ticket-graph"
+}
