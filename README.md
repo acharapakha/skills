@@ -33,6 +33,8 @@ Pick one route per agent; installing both gives you every skill twice.
   which checks a ticket plan's blockers for errors and cycles and prints its
   parallel waves.
 - `packages/skills-check`: the check above (private).
+- `packages/boundary-gate`: tests the `boundary-enforcement` skill's
+  dependency-cruiser config against a fixture (private).
 - A tool used by only one skill lives in that skill's folder instead
   (`skills/<name>/scripts/`).
 
