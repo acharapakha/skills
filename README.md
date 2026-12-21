@@ -35,6 +35,8 @@ Pick one route per agent; installing both gives you every skill twice.
 - `packages/statechart`: [`@acharapakha/statechart`](packages/statechart), which
   validates, simulates and draws a state machine kept as a JSON file.
 - `packages/skills-check`: the check above (private).
+- `packages/boundary-gate`: tests the `boundary-enforcement` skill's
+  dependency-cruiser config against a fixture (private).
 - A tool used by only one skill lives in that skill's folder instead
   (`skills/<name>/scripts/`).
 

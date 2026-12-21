@@ -1,0 +1,14 @@
+{
+  "name": "@acharapakha/boundary-gate",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Proves the boundary-enforcement skill's dependency-cruiser config: it fails each forbidden import in a fixture and passes the allowed shape.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1"
+  }
+}
