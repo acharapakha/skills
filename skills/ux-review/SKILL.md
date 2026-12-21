@@ -28,6 +28,16 @@ WCAG 2.x ratios with AA and AAA verdicts, for text, large text and UI
 components. Setup, exact commands and the in-page snippets are in
 [measure.md](measure.md). Read it before Phase 0.
 
+**When a tool cannot run** (for example, no browser, no Docker or no
+network):
+
+1. Record the gap in `report.md` under "Not measured": the tool, the phases
+   it affects, and why it could not run.
+2. Carry on with the rest, and degrade only what depends on that tool.
+   Without Lighthouse, for example, Phase 6 still has the trace. Without any
+   browser, there is no review: the run is `blocked`.
+3. Never report a phase as passed when it was not measured.
+
 ## Run states
 
 A review is in one state at a time, and you record it in the run's
@@ -67,8 +77,8 @@ triage levels. The adaptations are listed at the end.
    - Start the drivers with the project's profile, create the run folder,
      and open the page at 1440×900.
 
-   Done when every task has a start URL and a goal, and every screen has its
-   decision.
+   Done when every task has a start URL and a goal, every screen has its
+   decision, and every tool is running or recorded as a gap.
 1. **Walk each task.**
    - Perform every step through the accessibility snapshot, the way a user
      would.
