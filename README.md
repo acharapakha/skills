@@ -43,4 +43,5 @@ Node 26 (`.nvmrc`) and pnpm. `pnpm install`, then `pnpm run lint`,
 MIT, see [LICENSE](LICENSE), **except** any skill folder that contains its own
 `LICENSE` file: that skill is under the licence in that file (for example,
 adaptations of Trail of Bits skills are CC-BY-SA-4.0). Attribution for adapted
-skills is kept in each skill's frontmatter.
+skills is kept in each skill's frontmatter, and the upstream licence texts are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
