@@ -1,0 +1,120 @@
+name: ci
+# One pipeline, drawn as a graph on the run page:
+#
+#   prepare ──┬── lint
+#             ├── package / <each workspace package>: typecheck → test → build → smoke
+#             └── skill / <each skill>: validate → tools ── plugin
+#   audit (lockfile only, runs at once)
+#                                          all of them ── ci-ok (the one required check)
+#
+# New packages and skills join the graph on their own: prepare discovers them, and
+# each runs the same template (package.yml, skill.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Frozen install once (every later job restores this exact node_modules), then
+    # list the workspace packages and skills for the matrices below.
+    outputs:
+      packages: ${{ steps.discover.outputs.packages }}
+      skills: ${{ steps.discover.outputs.skills }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: install
+      - id: discover
+        uses: ./.github/actions/discover
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Reads only the lockfile; any known vulnerability fails.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
+      - run: pnpm audit --audit-level low
+
+  lint:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
+      - run: pnpm run lint
+
+  package:
+    needs: prepare
+    if: needs.prepare.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.prepare.outputs.packages) }}
+    name: package (${{ matrix.package.id }})
+    uses: ./.github/workflows/package.yml
+    with:
+      package: ${{ toJSON(matrix.package) }}
+
+  skill:
+    needs: prepare
+    if: needs.prepare.outputs.skills != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        skill: ${{ fromJSON(needs.prepare.outputs.skills) }}
+    name: skill (${{ matrix.skill }})
+    uses: ./.github/workflows/skill.yml
+    with:
+      skill: ${{ matrix.skill }}
+
+  plugin:
+    needs: skill
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Both install routes ship the same skills, and the plugin manifest is valid
+    # (needs no Claude login, ledger C-030).
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
+      - run: node packages/skills-check/src/check-skills.ts .
+      - run: pnpm dlx @anthropic-ai/claude-code@latest plugin validate .
+
+  ci-ok:
+    # The single status to require on main. Skipped stages (no packages, no skills)
+    # pass; any failure or cancellation fails.
+    if: always()
+    needs: [prepare, audit, lint, package, skill, plugin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e '.prepare.result == "success" and all(.[]; .result == "success" or .result == "skipped")' > /dev/null

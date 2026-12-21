@@ -65,3 +65,11 @@ test("a SKILL.md outside skills/<name>/ fails", () => {
   const errors = checkSkills(repo([], [{ folder: "drafts/x", frontmatter: "name: x\ndescription: x" }]));
   assert.match(errors.join("\n"), /must live at skills/);
 });
+
+// CI checks each skill in its own job; one skill's check must ignore the others' problems.
+test("--skill checks only that skill, and fails if it does not exist", () => {
+  const root = repo(["./skills/clarify"], [ok("clarify"), { folder: "skills/broken", frontmatter: "name: x" }]);
+  assert.deepEqual(checkSkills(root, "clarify"), []);
+  assert.match(checkSkills(root, "broken").join("\n"), /must equal folder name/);
+  assert.match(checkSkills(root, "missing").join("\n"), /no SKILL.md/);
+});

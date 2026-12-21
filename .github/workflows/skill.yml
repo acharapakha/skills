@@ -1,0 +1,38 @@
+name: skill
+# Template: the pipeline every skill runs, called once per skill by ci.yml.
+# validate (frontmatter, name = folder, licence, listed in plugin.json)
+# -> tools (every pinned tool version, e.g. `npx -y @acharapakha/ledger@0.1.0`, is installable).
+on:
+  workflow_call:
+    inputs:
+      skill:
+        description: Folder name under skills/
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
+      - run: node packages/skills-check/src/check-skills.ts . --skill "${{ inputs.skill }}"
+
+  tools:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: none
+      - run: node packages/skills-check/src/tool-refs.ts . --skill "${{ inputs.skill }}"

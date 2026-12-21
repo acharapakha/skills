@@ -1,7 +1,8 @@
 // Checks that the two install routes ship the same, well-formed skills.
 // skills.sh ships every SKILL.md it finds; the Claude Code plugin ships only
 // the folders listed in .claude-plugin/plugin.json. This keeps them in step.
-// Usage: node scripts/check-skills.ts [repo-root]
+// Usage: node src/check-skills.ts [repo-root] [--skill <name>]
+// With --skill, only that skill is checked (CI runs one job per skill).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -48,7 +49,7 @@ function readManifest(root: string): PluginManifest | string {
   return { skills };
 }
 
-export function checkSkills(root: string): string[] {
+export function checkSkills(root: string, only?: string): string[] {
   const errors: string[] = [];
   const manifest = readManifest(root);
   if (typeof manifest === "string") return [manifest];
@@ -59,6 +60,7 @@ export function checkSkills(root: string): string[] {
   for (const file of findSkillFiles(root)) {
     const folder = relative(root, join(file, ".."));
     const parts = folder.split("/");
+    if (only !== undefined && folder !== `skills/${only}`) continue;
     if (parts.length !== 2 || parts[0] !== "skills") {
       errors.push(`${folder}/SKILL.md: skills must live at skills/<name>/SKILL.md`);
       continue;
@@ -82,6 +84,12 @@ export function checkSkills(root: string): string[] {
       errors.push(`${folder}: license ${license} needs its own LICENSE file`);
   }
 
+  if (only !== undefined) {
+    const folder = `skills/${only}`;
+    if (!onDisk.has(folder)) return [...errors, `${folder}: no SKILL.md`];
+    if (!listed.has(folder)) errors.push(`${folder}: not listed in .claude-plugin/plugin.json`);
+    return errors;
+  }
   for (const folder of onDisk) {
     if (!listed.has(folder)) errors.push(`${folder}: not listed in .claude-plugin/plugin.json`);
   }
@@ -92,8 +100,18 @@ export function checkSkills(root: string): string[] {
 }
 
 if (import.meta.main) {
-  const errors = checkSkills(process.argv[2] ?? process.cwd());
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--skill");
+  const only = at === -1 ? undefined : args[at + 1];
+  if (at !== -1 && !only) {
+    console.error("✗ --skill needs a name");
+    process.exit(2);
+  }
+  const rest = at === -1 ? args : args.filter((_, i) => i !== at && i !== at + 1);
+  const errors = checkSkills(rest[0] ?? process.cwd(), only);
   for (const e of errors) console.error(`✗ ${e}`);
   if (errors.length > 0) process.exit(1);
-  console.log("✓ skills and plugin.json are in step");
+  console.log(
+    only === undefined ? "✓ skills and plugin.json are in step" : `✓ skills/${only} is well-formed and listed`,
+  );
 }

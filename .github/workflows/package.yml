@@ -1,0 +1,105 @@
+name: package
+# Template: the pipeline every workspace package runs, called once per package by ci.yml.
+# typecheck -> test -> build (tsc, then pnpm pack: the exact tarball a release publishes)
+# -> smoke (install that tarball in an empty folder and run each bin).
+# A stage the package has no script for is skipped, and so is what depends on it.
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: 'One entry of the prepare job''s matrix: {"name","dir","id","publishable","scripts":[],"bins":[]}'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    if: contains(fromJSON(inputs.package).scripts, 'typecheck')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
+      - run: pnpm --filter "${{ fromJSON(inputs.package).name }}" run typecheck
+
+  test:
+    needs: typecheck
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(inputs.package).scripts, 'test') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
+      - run: pnpm --filter "${{ fromJSON(inputs.package).name }}" run test
+
+  build:
+    needs: test
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(inputs.package).scripts, 'build') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mode: restore
+      - run: pnpm --filter "${{ fromJSON(inputs.package).name }}" run build
+      - if: fromJSON(inputs.package).publishable
+        working-directory: ${{ fromJSON(inputs.package).dir }}
+        run: pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+      - if: fromJSON(inputs.package).publishable
+        uses: actions/upload-artifact@v7
+        with:
+          name: tarball-${{ fromJSON(inputs.package).id }}
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    needs: build
+    if: ${{ !cancelled() && !failure() && fromJSON(inputs.package).publishable && contains(fromJSON(inputs.package).scripts, 'build') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: tarball-${{ fromJSON(inputs.package).id }}
+          path: ${{ runner.temp }}/pack
+      - name: Tarball holds a LICENSE and no tests
+        working-directory: ${{ runner.temp }}/pack
+        run: |
+          tar tzf ./*.tgz | tee files.txt
+          grep -qx 'package/LICENSE' files.txt
+          ! grep -q '\.test\.' files.txt
+      - name: Install the tarball in an empty folder and run each bin
+        working-directory: ${{ runner.temp }}
+        env:
+          BINS: ${{ toJSON(fromJSON(inputs.package).bins) }}
+        run: |
+          mkdir clean && cd clean
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund ../pack/*.tgz
+          for bin in $(echo "$BINS" | jq -r '.[]'); do
+            echo "::group::$bin --help"
+            npx --no-install "$bin" --help
+            echo "::endgroup::"
+          done
