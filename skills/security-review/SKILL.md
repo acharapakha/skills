@@ -51,7 +51,7 @@ the next run does not triage it again.
    ```
 
    Done when each is installed, or its absence is noted with the scanner
-   fallback you will use instead.
+   fallback you will use instead. If neither can run, that is a **gap**.
 
 3. **Scan.** Run every scanner category in [scanners.md](scanners.md) that
    applies to the scope: secrets, dependencies, GitHub Actions and repo
@@ -59,12 +59,18 @@ the next run does not triage it again.
    and recorded at run start, with the repo's own config first. For static
    analysis use the `semgrep` skill (and `codeql` for a whole-repo or
    scheduled run); for a diff, the `differential-review` skill drives the
-   review of the changed code. Every scanner result becomes a `candidate`.
-   Done when each category has run or has a written reason it does not apply,
-   and the tool name and version sit beside each result.
+   review of the changed code. Then run every
+   [extension](#extension-points) the repo or team declares. Every result
+   becomes a `candidate`. Done when each category and extension has run, has
+   a written reason it does not apply (no IaC files, for example), or is a
+   **gap**; and the tool name and version sit beside each result. A **gap**
+   is a scanner or skill that should run but cannot (not installable, no
+   network, unsupported language): it is reported as a `confirmed` finding
+   in step 6, with what it leaves unseen as its reachability, never skipped
+   silently.
 
 4. **Judge.** Read the code at each trust boundary yourself; scanners miss
-   these. Walk every area below and add a `candidate` for each gap:
+   these. Walk every area below and add a `candidate` for each weakness:
    - **Trust boundaries and input validation:** where data from users, the
      network, files, other services, CI events or LLM output enters; that it
      is parsed into typed values at the boundary and rejected when invalid.
@@ -116,6 +122,30 @@ the next run does not triage it again.
    every confirmed finding has a ledger ID and a work item, sorted by
    severity.
 
+## Extension points
+
+The scanners and skills above are the baseline. A team adds to them, or
+replaces one with its own equivalent, at these points; the repo declares
+them (in its security config, `SECURITY.md` or agent docs), and step 1 lists
+them:
+
+- **An extra or replacement scanner per category:** secrets, dependencies,
+  static analysis, CI workflows, repo settings, IaC. It follows the same
+  rules as the baseline in [scanners.md](scanners.md): repo config first,
+  latest release recorded, downloads verified, never runs repo code.
+- **Custom rules:** the repo's own semgrep rules (`.semgrep.yml`,
+  `.semgrep/`), CodeQL query packs and data-extension models for its own
+  sources and sinks, gitleaks rules for its own token formats.
+- **Organisation policies:** required settings, banned dependencies or
+  licences, allowed actions, severity overrides. A policy breach is a
+  `candidate` like any scanner result.
+- **Further review skills:** deeper or domain-specific reviews (for example
+  Trail of Bits' `sharp-edges` or `insecure-defaults`, or a language-specific
+  review), run in step 3 or 4 where they apply.
+
+Every extension's results enter the same finding lifecycle and severity
+scale, and an extension that cannot run is a gap.
+
 ## Scheduled scans
 
 Each project runs this review as a recurring job (weekly, and when a new
@@ -129,7 +159,8 @@ itself is built in the project's scheduler, not in this skill.
 ## Done
 
 - The scope, commit and every scanner's name and version are recorded.
-- Each scanner category and each judgment area has results or a reason.
+- Each scanner category, extension and judgment area has results, a
+  reason it does not apply, or a reported gap.
 - No `candidate` remains: each is `confirmed` with an exploit path or
   `false-positive` with its blocking fact.
 - Each confirmed finding has severity, file:line, reachability, fix, a ledger
