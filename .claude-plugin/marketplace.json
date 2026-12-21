@@ -1,0 +1,13 @@
+{
+  "name": "acharapakha",
+  "owner": { "name": "acharapakha", "url": "https://github.com/acharapakha" },
+  "description": "acharapakha's agent skills as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "acharapakha-skills",
+      "source": "./",
+      "description": "Agent skills for evidence-driven engineering.",
+      "category": "engineering"
+    }
+  ]
+}
