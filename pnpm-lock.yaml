@@ -204,6 +204,8 @@ importers:
 
   packages/skills-check: {}
 
+  packages/statechart: {}
+
   packages/ticket-graph: {}
 
 packages:

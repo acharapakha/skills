@@ -1,0 +1,39 @@
+{
+  "name": "@acharapakha/statechart",
+  "version": "0.1.0",
+  "description": "Validates, simulates and draws a flat state machine kept as a JSON file: reachability, dead ends, nondeterminism, event traces and Mermaid diagrams.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acharapakha/skills.git",
+    "directory": "packages/statechart"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "statechart": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "keywords": [
+    "agent",
+    "skills",
+    "state-machine",
+    "statechart",
+    "fsm",
+    "simulation",
+    "mermaid"
+  ],
+  "homepage": "https://github.com/acharapakha/skills/tree/main/packages/statechart"
+}
