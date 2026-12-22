@@ -20,7 +20,7 @@ minutes.
 
 1. **Measure before.** Check that CI is what delivery waits for (the retro
    skill's time split): of about 100 minutes from opening to merge, one team
-   spent 60 waiting in line and 6 in CI. Then take the latest finished run of
+   spent 65 between the last fix and the merge, only 6 of them in CI. Then take the latest finished run of
    each workflow (`gh run list --workflow <file> --limit 1`, then
    `gh run view <id> --json jobs > run-<file>.json`) and run the tool with
    `--history` for each, plus `--matrix <job>=<n>` for every matrix that comes
