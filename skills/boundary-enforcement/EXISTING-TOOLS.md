@@ -8,10 +8,10 @@ tools change their config between major versions.
 ## dependency-cruiser already configured
 
 Merge, never overwrite. Keep the repo's `options` and existing rules, and add
-the template's `forbidden` rules and the three layer constants. When an
-existing rule has the same name or forbids a subset of a new one (a common
-`no-circular`), keep one and say which. Keep `tsPreCompilationDeps` and
-`tsConfig` if the repo already sets them.
+the template's `forbidden` rules and its constants. When an existing rule has
+the same name or forbids a subset of a new one (a common `no-circular`), keep
+one and say which. Keep `tsPreCompilationDeps` and `tsConfig` if the repo
+already sets them.
 
 ## eslint-plugin-boundaries
 
@@ -38,8 +38,8 @@ Tag each project `type:domain`, `type:feature` or `type:module`, and in
 - `type:feature` on `type:domain`, `type:module`, `type:feature`;
 - `type:module` on `type:module`.
 
-The same rule also reports deep imports into another project; confirm in
-its docs for the installed version.
+The rule sees projects, not folders: for units that are folders inside one
+project, add dependency-cruiser beside it.
 
 ## ESLint `import/no-restricted-paths`
 

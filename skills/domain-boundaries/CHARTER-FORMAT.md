@@ -1,9 +1,8 @@
 # Charter format
 
-One `CHARTER.md` at the root of each domain, feature and module. Keep it short
-enough to read before every change: most charters fit on one screen. Write
-"none" for a section that does not apply, so an empty section is never
-mistaken for a forgotten one.
+One `CHARTER.md` at the root of each domain, feature and module, short enough
+to read before every change: most fit one screen. Write "none" for a section
+that does not apply, so it is not mistaken for a forgotten one.
 
 ```md
 # <Name> (<domain | feature | module>)
@@ -19,9 +18,9 @@ mistaken for a forgotten one.
 
 ## Interface
 
-<The entry points (the unit's root files) and their typed signatures, plus
-what a caller must know beyond the types: invariants, ordering, error modes,
-required configuration.>
+<The entry points (the unit's root files; for a package, its exact entry file,
+e.g. `src/index.ts`) and their typed signatures, plus what a caller must know:
+invariants, ordering, error modes, required configuration.>
 
 ## State
 

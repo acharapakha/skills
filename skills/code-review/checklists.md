@@ -6,15 +6,14 @@ item is a question; a "yes" is a candidate finding, which still needs step 5
 here, and anything tooling already enforces is skipped.
 
 Where a check is mechanical (a banned pattern, an import rule), the best fix
-names the lint rule or config that would enforce it from now on, so the next
-review does not need to find it by hand.
+names the lint rule or config that would enforce it from now on.
 
 ## 1. Correctness
 
-- Does the code do what its name, types and tests claim, on every path?
-  Check empty, missing, duplicate and boundary inputs that can reach it.
-- Are errors handled where they arise, and does each one reach the caller,
-  the log or the UI?
+- Does the code do what its name, types and tests claim, on every path? Check
+  empty, missing, duplicate and boundary inputs that can reach it.
+- Are errors handled where they arise, and does each one reach the caller, the
+  log or the UI?
 - Can concurrent or repeated calls (retries, double submits, re-renders)
   break it? Is shared state mutated where callers do not expect it?
 - Does a changed signature, schema or contract leave a caller, migration or
@@ -51,6 +50,8 @@ does not accept is an explicit error. For design depth, use the
 - Does one domain import another domain? Does anything import a module's
   internals instead of its entry point (deep paths, `src/internal/...`)?
 - Does a feature reach past a module's interface into its data or storage?
+- Could a new package be a folder (not published, deployed alone or with own
+  dependencies)?
 - Does a third-party dependency leak its types across the code instead of
   staying behind the module that wraps it?
 
@@ -98,7 +99,7 @@ and the smaller or clearer alternative.
   service, CI event) validated, and escaped where it is used?
 - Injection: SQL, shell, path traversal, HTML or template, deserialisation,
   untrusted values interpolated into CI `run:` steps.
-- Secrets: in code, config, logs, error messages or test fixtures?
+- Secrets: in code, config, logs, arguments, errors or test fixtures?
 - Authorisation: does each new endpoint, command or job check who may call
   it? Do CI workflows keep least-privilege `permissions`?
 - Dependencies: is a new or bumped dependency needed, at its latest version,
@@ -116,15 +117,14 @@ Only for diffs that change a UI.
   recording, or a browser test run?
 - Are new states (loading, empty, error) and keyboard focus handled?
 
-Judging the UI itself needs a real browser: use the `ux-review` skill if it
-is installed. Without browser evidence, report "UX not checked in a browser"
-as High for user-facing changes.
+To judge the UI itself, use the `ux-review` skill if it is installed. Without
+browser evidence, report "UX not checked in a browser" as High for user-facing
+changes.
 
 ## 10. Efficiency
 
 - Does the change add CI cost: a job with no path filter, a cache miss
-  (unkeyed or wrongly keyed), a duplicated install or build, a missing
-  timeout?
+  (unkeyed or wrongly keyed), a duplicated install or build, no timeout?
 - Do the tests cost more than they need: a heavy environment, real network
   or database where a seam would do, serial runs that could be parallel?
 - Does the code add an obvious hot-path cost: a query in a loop, repeated

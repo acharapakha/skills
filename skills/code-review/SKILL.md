@@ -48,8 +48,8 @@ Two rules bind every finding:
    parallel with fresh contexts, and give each the diff commands, the commit
    list and its inputs (Standards: the rule list, the enforced list and a
    pointer to [checklists.md](checklists.md); Spec: the spec text).
-   - **Spec:** requirements missing or partial; behaviour nobody asked for;
-     requirements that look implemented but are wrong. Quote the spec line.
+   - **Spec:** requirements missing, wrong or partial (storage, wiring or
+     tests left out); behaviour nobody asked for. Quote the spec line.
    - **Standards:** the repo's rules first, then each area in
      [checklists.md](checklists.md), hunk by hunk.
 
@@ -69,8 +69,8 @@ Two rules bind every finding:
 - **Blocker:** wrong behaviour, a security hole, data loss, or a broken hard
   repo rule. The change must not merge with it.
 - **High:** a broken principle with real cost: a boundary breach, a typing
-  escape, an implicit state machine, untested behaviour, a silent failure.
-  Fix in this change.
+  escape, an implicit state machine, untested behaviour, a silent failure. Fix
+  in this change.
 - **Medium:** a maintainability cost with a clear fix (a smell, test
   overlap, avoidable CI cost). Fix now or ticket it.
 - **Nit:** small and optional, never something a formatter or linter enforces.

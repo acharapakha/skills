@@ -1,10 +1,9 @@
 # Tracker contract
 
 The skill publishes through this contract, never through a named tracker. A
-**connector** is anything that implements it: an MCP server, a CLI or an API
-client the agent has for the user's tracker. Connectors live outside this
-skill. The **file implementation** at the end is the default, used when no
-connector is available.
+**connector** is an MCP server, a CLI or an API client that implements it. Use
+one the user is already logged in to before asking for a new app, key or
+account. The **file implementation** at the end is the fallback.
 
 ## Data
 
@@ -30,9 +29,9 @@ The unit is one ticket of the checked plan (the `ticket-graph` JSON):
 | `block` | key, blocker key → a native "blocked by" relation | no |
 | `parent` | key, parent key → a native parent link | no |
 
-`target` is confirmed with the user unless the task named it; never guess
-it. Some trackers' relations take an internal id rather than the readable
-key: keep whatever `read` and `block` need.
+`target` is confirmed with the user unless the task named it; never guess it.
+Some trackers' relations take an internal id rather than the readable key:
+keep whatever `read` and `block` need.
 
 ## Binding a connector
 

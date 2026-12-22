@@ -2,25 +2,26 @@
 // Boundary gate for dependency-cruiser: domains, features and modules.
 //
 // A UNIT is one immediate child folder of a layer folder (e.g. src/domains/billing).
-// A unit's ROOT FILES are its public entry points; everything in its subfolders is
-// private. The layer rules say which units may depend on which:
+// Its ROOT FILES and PACKAGE_ENTRIES are public; the rest is private. The layer rules:
 //
 //   feature ──> domain ──> module        (a feature may also use modules)
 //   domain ─X─> another domain           (domains are isolated)
 //   domain ─X─> feature, module ─X─> domain or feature
 //
-// The rules are path patterns with back-references ($1), so adding a domain needs no
-// edit here. The only lines to edit are the three layer folders below.
+// Edit only the four constants below; a new domain needs no edit.
 
 /** Layer folders, relative to the folder depcruise runs from. Regex fragments. */
 const DOMAINS = "src/domains";
 const FEATURES = "src/features";
 const MODULES = "src/modules";
+/** Exact entry files named in package charters. @type {readonly string[]} */
+const PACKAGE_ENTRIES = [];
 
 // --- derived patterns (no need to edit) -----------------------------------------
 const LAYERS = `(?:${DOMAINS}|${FEATURES}|${MODULES})`;
-/** Inside a unit's subfolder: private to that unit. Root files are not matched. */
-const UNIT_INTERNALS = `^${LAYERS}/[^/]+/[^/]+/`;
+const ENTRIES = PACKAGE_ENTRIES.map((file) => file.replaceAll(".", "[.]")).join("|");
+/** Inside a unit's subfolder: private to that unit. Entry points are not matched. */
+const UNIT_INTERNALS = `^(?!(?:${ENTRIES})$)${LAYERS}/[^/]+/[^/]+/`;
 /** A unit's tests/ folder. */
 const UNIT_TESTS = `^${LAYERS}/[^/]+/tests/`;
 
