@@ -8,8 +8,8 @@ metadata: { adapted-from: "mattpocock/skills skills/engineering/retro/SKILL.md (
 # Retro
 
 A retro improves the agent's **environment** so the next run goes better: the
-files it reads, the checks that catch it, the tools it calls. Each **lesson**
-ends as a **change** someone can see applied:
+files it reads, its checks, its tools. Each **lesson** ends as a **change**
+someone can see applied:
 
 - **Check:** a lint rule, type rule, test, pre-commit hook or CI job.
 - **Tool:** a script or CLI that does a deterministic step for the agent.
@@ -50,21 +50,22 @@ Read **primary sources**, not memory of the session:
   running lint, typecheck and test) is itself a finding.
 - **Coding standards:** the reviewer missed something, or enforced a rule that
   is wrong or vague. Classify it as mechanical (a check) or judgement (a rule
-  for the reviewer, read at review time rather than implementation time).
+  read at review time).
 - **Agent docs size:** always-loaded files (`AGENTS.md`, `CLAUDE.md`, skill
   descriptions) grew large. Move material to checks, or behind pointers.
 - **No-ops:** instructions the model follows by default. Delete them.
 - **Information access:** a fact the agent needed was out of reach: server
-  logs, a read-only view of a third-party service, a doc behind a login.
-- **Tool economy:** expensive or token-heavy tool calls that a narrower
-  command, a filter or a purpose-built tool would replace.
+  logs, a doc behind a login.
+- **Tool economy:** costly tool calls that a narrower command, a filter or a
+  purpose-built tool would replace.
 - **Efficiency:** delivery time, CI and test cost.
   - **Delivery time:** split each PR's time into building, reviewing, fixing,
-    waiting and CI. The largest part is the lesson; plans and estimates use
-    these numbers.
-  - **Wasted runs:** a pushed CI run that failed on something a local command
-    would have caught; a rerun of a flaky job; a run that a docs-only change
-    should have skipped.
+    waiting and CI, from recorded start and end times. PR timestamps alone
+    give only opening to last fix, last fix to merge, and CI; the rest is
+    **unknown**. Count CI that overlaps another part once. The largest known
+    part is the lesson; plans and estimates use these numbers.
+  - **Wasted runs:** a CI run that failed on something a local command would
+    have caught; a rerun of a flaky job; a run for a docs-only change.
   - **Pipeline cost:** repeated installs without a cache, serial jobs that
     could run in parallel, a full suite where an affected subset would do.
   - **Test environment:** heavier than the test needs (a DOM or database for
@@ -82,8 +83,8 @@ Read **primary sources**, not memory of the session:
    evidence (run URL, ledger ID, file:line or transcript excerpt).
 2. **Find lessons.** Go through every category for each item. Count the cost
    where you can: failed runs, minutes, repeated tool calls. Done when every
-   merged PR has its time split and each item has a category and a cause, or
-   is marked as one-off with the reason.
+   merged PR has its time split, unknowns named, and each item has a category
+   and a cause, or is marked as one-off with the reason.
 3. **Shape each change.** For each lesson, name its kind (check, tool, rule,
    skill edit), the exact file and the edit, or the check and the pattern it
    catches. Prefer a change to an existing file, check or skill over a new
@@ -117,4 +118,3 @@ Read **primary sources**, not memory of the session:
   corrections and CI history as primary sources.
 - Each lesson is a concrete change, resolved in the evidence ledger; the
   source stopped at presenting candidates.
-- Model-invoked, so a work item's close can trigger it.

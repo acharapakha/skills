@@ -17,7 +17,8 @@ unless the repo already has a boundary tool, which is then extended.
 ## The rules
 
 Units sit in three layer folders, one subfolder per unit. A unit's **root
-files** are its entry points; its subfolders are private.
+files** are its entry points; its subfolders are private, except the exact
+entry file a package's charter names.
 
 | Rule                             | Forbids                                                         |
 | -------------------------------- | --------------------------------------------------------------- |
@@ -58,10 +59,9 @@ entry points.
 4. **Write the config.** Copy the template to the repo root as
    `.dependency-cruiser.cjs` (`.cjs` works in ESM repos too) and set
    `DOMAINS`, `FEATURES` and `MODULES` to the layer folders. Point `tsConfig`
-   at the repo's tsconfig if it is not `tsconfig.json`. A unit that is a
-   package is gated like a folder; if its entry point is `src/index.ts`, let
-   that through by ending `UNIT_INTERNALS` with
-   `/[^/]+/(?!src/index[.]ts$)[^/]+/`. Done when those are the only edits.
+   at the repo's tsconfig if it is not `tsconfig.json`. List in
+   `PACKAGE_ENTRIES` each entry file a package's charter names. Done when
+   those are the only edits and the list matches the charters.
 
 5. **Wire the gate.** Add a script that runs it on the folder holding the
    layers, e.g. `"lint:boundaries": "depcruise src"`, and a CI job of its
@@ -121,7 +121,7 @@ entry points.
 
 - Added the layer rules: no domain imports another domain, domains do not
   import features, modules do not import business code.
-- Entry points apply to every unit, whether folder or package.
+- Entry points apply to every unit.
 - The gate runs as its own CI job, and a CI step checks every unit has a
   charter.
 - Repos with ESLint boundary rules or Nx keep their tool and extend it.

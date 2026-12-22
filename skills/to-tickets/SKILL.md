@@ -27,8 +27,8 @@ input format.
 2. **Profile the code.** Use the repo-ingest skill's profile if the repo has
    none yet. Read the glossary and ADRs where the work lands, and use their
    words in ticket titles. Look for a **prefactor** that makes the change
-   easy; it goes first in the ticket that needs it, or is the first ticket
-   when several do. Done when you know which domain, feature or module each
+   easy; it goes into the first ticket that needs it, unless a split reason in
+   step 3 applies. Done when you know which domain, feature or module each
    requirement lands in.
 
 3. **Slice.** Draft one ticket per whole aspect: code, storage, wiring and

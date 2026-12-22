@@ -8,10 +8,10 @@ tools change their config between major versions.
 ## dependency-cruiser already configured
 
 Merge, never overwrite. Keep the repo's `options` and existing rules, and add
-the template's `forbidden` rules and the three layer constants. When an
-existing rule has the same name or forbids a subset of a new one (a common
-`no-circular`), keep one and say which. Keep `tsPreCompilationDeps` and
-`tsConfig` if the repo already sets them.
+the template's `forbidden` rules and its constants. When an existing rule has
+the same name or forbids a subset of a new one (a common `no-circular`), keep
+one and say which. Keep `tsPreCompilationDeps` and `tsConfig` if the repo
+already sets them.
 
 ## eslint-plugin-boundaries
 

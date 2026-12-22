@@ -18,19 +18,19 @@ minutes.
 
 ## Steps
 
-1. **Measure before.** Check that CI is what delivery waits for (the
-   retro skill's time split): of about 100 minutes from opening to merge, one
-   team spent 60 waiting in line and 6 in CI. Then take the latest finished
-   run of each workflow (`gh run list --workflow <file> --limit 1`, then
+1. **Measure before.** Check that CI is what delivery waits for (the retro
+   skill's time split): of about 100 minutes from opening to merge, one team
+   spent 60 waiting in line and 6 in CI. Then take the latest finished run of
+   each workflow (`gh run list --workflow <file> --limit 1`, then
    `gh run view <id> --json jobs > run-<file>.json`) and run the tool with
    `--history` for each, plus `--matrix <job>=<n>` for every matrix that comes
-   from job outputs (count the instances in that run). Done when each shows
-   `complete: yes`, or each unknown is named in your notes.
+   from job outputs (count the instances in that run). Done when every trigger
+   shows `complete: yes`, or its unknowns are named.
 
 2. **Judge** the workflows against every rule in the checklist below. Each
-   finding names the rule, the file:line, what it costs now (minutes or
-   stages from step 1) and the smallest fix. Done when every rule has a
-   finding or a pass, for every workflow file.
+   finding names the rule, the file:line, what it costs now (from step 1) and
+   the smallest fix. Done when every rule has a finding or a pass, for every
+   workflow file.
 
 3. **Change** with the least-change skill: one fix at a time, the cheapest
    with the largest saving first. Speed never removes a check: a signal (a
@@ -39,14 +39,14 @@ minutes.
 
 4. **Measure after** with the same history files and `--matrix` sizes, so the
    two estimates differ only by the change. New or renamed jobs have no
-   history: say which minutes are defaults. Done when an after estimate exists
-   for every trigger the change touches.
+   history: name those defaults. Done when an after estimate exists for every
+   trigger the change touches, with its unknowns named.
 
 5. **Record.** Put both tables in the PR body, the expected saving per
    trigger, and claim it in the ledger with the evidence-discipline skill
-   (command, commit, run ids). After the change has run for real, check the
-   real run against the estimate. Done when the PR and ledger carry the
-   before, the after and the commands that produced them.
+   (command, commit, run ids). After a real run, check it against the
+   estimate. Done when the PR and ledger carry the before, the after and the
+   commands.
 
 ## Checklist
 
@@ -61,9 +61,9 @@ minutes.
   (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`); runs on
   the default branch finish.
 - Reviewed PRs that change none of the same hand-written files merge as a
-  **group** with one CI run on the combined result. Each keeps its own
-  history, so it can be reverted alone. A PR that breaks the group is left out
-  and the rest run again.
+  **group**: the required checks run once, on the group's final commit. Verify
+  the run count on a real group. Each PR keeps its own history, so it can be
+  reverted alone. One that breaks the group is left out; the rest run again.
 - Slow or wide suites (end-to-end, every OS, every runtime version) run in the
   merge queue or on a schedule, with a fast subset on each PR.
 
@@ -127,7 +127,7 @@ minutes.
 ## Done
 
 - A before and an after estimate exist for every trigger touched, from the
-  same history and matrix sizes.
+  same history and matrix sizes, each with its unknowns named.
 - Every checklist rule has a finding (file:line, cost, fix or reason to skip)
   or a pass for every workflow file.
-- The PR body and the ledger carry both estimates and the commands.
+- The PR body and the ledger carry both.

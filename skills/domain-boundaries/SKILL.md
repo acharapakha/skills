@@ -82,10 +82,10 @@ tool that cannot run as a reported gap, never a silent skip.
 ## Steps
 
 1. **Read what exists.** Read every charter, glossary, ADR and architecture
-   doc in scope, and the repo's conventions (the repo-ingest profile). If the
-   repo already documents boundaries another way (a README per package, a
-   glossary map), extend that format instead of adding charters beside it.
-   Done when each one is read.
+   doc, and the repo's conventions (the repo-ingest profile). If the repo
+   already documents boundaries another way (a README per package), extend
+   that format instead of adding charters beside it. Done when each one is
+   read.
 
 2. **Map the units.** List each unit with its kind and folder. Units of one
    kind share a layer folder (`src/domains/<name>`, or the repo's own layout),
@@ -108,12 +108,12 @@ tool that cannot run as a reported gap, never a silent skip.
    shipped and the customer cancels: which domain decides?"). Done when each
    term in a domain charter has one meaning.
 
-5. **Check the code against the charters.** For each charter, list the
-   imports that break it: a domain importing another domain, a caller
-   reaching into a unit's subfolders, a module importing business code. Each
-   break is either fixed (move the code to a feature, or pass data instead of
-   importing) or recorded as a known violation with its reason. Done when
-   every import across units is allowed by both charters or recorded.
+5. **Check the code against the charters.** For each charter, list the imports
+   that break it: a domain importing another domain, a caller importing a file
+   the charter does not name as an entry point, a module importing business
+   code. Each break is fixed (move the code to a feature, or pass data
+   instead) or recorded as a known violation with its reason. Done when every
+   import across units is allowed by both charters or recorded.
 
 6. **Design interfaces deep.** For a new or changed interface, apply
    [INTERFACES.md](INTERFACES.md). Done when each interface passes the
