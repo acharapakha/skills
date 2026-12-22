@@ -7,15 +7,15 @@ metadata: { adapted-from: "mattpocock/skills skills/engineering/to-tickets/SKILL
 
 # To tickets
 
-Turn a spec into **atomic** tickets: each one delivers one verifiable outcome,
-traces back to the spec, and names the tickets that **block** it. The
-blockers form a graph with no cycles. Its **waves** say what can run in
-parallel: every ticket in a wave can be taken at once, each by an agent in
-its own worktree, delivered as one pull request.
+Turn a spec into **atomic** tickets: each one finishes a **whole aspect** that
+can be verified on its own (atomic does not mean smallest), traces back to the
+spec, and names the tickets that **block** it. The blockers form a graph with
+no cycles. Its **waves** say what can run in parallel, each ticket by an agent
+in its own worktree, delivered as one pull request.
 
 The deterministic part is a tool, `@acharapakha/ticket-graph`. Run it as
 `npx -y @acharapakha/ticket-graph@0.1.0 waves plan.json`; its README has the
-input format. It reads the plan only.
+input format.
 
 ## Steps
 
@@ -27,13 +27,14 @@ input format. It reads the plan only.
 2. **Profile the code.** Use the repo-ingest skill's profile if the repo has
    none yet. Read the glossary and ADRs where the work lands, and use their
    words in ticket titles. Look for a **prefactor** that makes the change
-   easy; it becomes the first ticket. Done when you know which domain,
-   feature or module each requirement lands in.
+   easy; it goes first in the ticket that needs it, or is the first ticket
+   when several do. Done when you know which domain, feature or module each
+   requirement lands in.
 
-3. **Slice.** Draft each ticket as a **tracer bullet**: a narrow path through
-   every layer it needs (schema, logic, API, UI, tests) that can be verified
-   on its own, sized to fit one fresh context window. Fill in every field of
-   the [ticket template](#ticket-template). A **wide refactor** (one
+3. **Slice.** Draft one ticket per whole aspect: code, storage, wiring and
+   tests, through every layer it needs. Split it only where two agents can
+   really work at the same time, or where a contract must be fixed first. Fill
+   in the [ticket template](#ticket-template). A **wide refactor** (one
    mechanical change that breaks many call sites at once) is the exception:
    sequence it as **expand–contract**. Expand adds the new form beside the
    old; one migrate ticket per batch of call sites (per package or folder) is
@@ -44,23 +45,24 @@ input format. It reads the plan only.
 4. **Draw the edges.** A ticket is blocked by another only when it cannot be
    built or verified without it. Each extra edge costs parallelism, so cut
    edges that only express a preferred order. Two tickets that would rewrite
-   the same file can run in parallel only at the price of a merge conflict:
+   the same hand-written file conflict and cannot merge as a group: join them,
    add an edge, or note the overlap on both. Done when each edge has a
    one-line reason.
 
-5. **Check the graph.** Write the plan as JSON (`id`, `title`, `blockedBy`
-   per ticket; other fields are allowed) and run the tool. Exit 1 lists every
-   error: an unknown blocker, a duplicate id, a self-block or a cycle. Fix
-   the plan and run it again. Then write each ticket's wave and parallel
-   siblings into its **Parallel** field. Done when the tool exits 0 and every
-   ticket carries its wave.
+5. **Check the graph.** Write the plan as JSON (`id`, `title`, `blockedBy` per
+   ticket; other fields are allowed) and run the tool. Exit 1 lists every
+   error. Fix the plan and run it again. The number of waves is the **longest
+   chain**: a long chain of small tickets is a sign to join them. Then fill in
+   each **Parallel** field. Done when the tool exits 0, every ticket carries
+   its wave, and each link of the longest chain has a reason from step 3.
 
 6. **Review the breakdown.** Show the wave table (`--format md`) and, per
-   ticket, its outcome and blockers. Ask: is the granularity right, is every
-   edge real, should any ticket merge or split? The reviewer is the user, or
-   the gate the project's process names for plans. Take open questions
-   through the clarify skill. Apply the answers and repeat step 5. Done when
-   the reviewer approves.
+   ticket, its outcome and blockers. Ask: is each ticket a whole aspect, is
+   every edge real, which tickets should join? A time estimate uses measured
+   delivery times (the retro skill). The reviewer is the user, or the gate the
+   project's process names for plans. Take open questions through the clarify
+   skill. Apply the answers and repeat step 5. Done when the reviewer
+   approves.
 
 7. **Publish.** Follow the [tracker contract](tracker-contract.md): bind
    the tracker tool the user has to its operations, or use its file
@@ -78,7 +80,7 @@ input format. It reads the plan only.
 ```markdown
 ## <id>: <title, in the domain's words>
 
-**Outcome:** the one behaviour this ticket makes work, from its user's view.
+**Outcome:** the whole aspect this ticket makes work, from its user's view.
 **Place:** the domain, feature or module it changes.
 **Implements:** <spec section or file:line>, <evidence IDs>
 **Blocked by:** <ids, each with a one-line reason>, or "none"
@@ -104,18 +106,14 @@ mark where it came from.
 
 ## Changes from the source
 
+- A ticket is a whole aspect, not a narrow slice sized to a context window.
 - Every ticket carries acceptance criteria, black-box test seams, its place
-  (domain, feature or module) and links to spec sections and evidence IDs.
+  and links to spec sections and evidence IDs.
 - Blockers are checked by a tool (unknown ids, cycles) and layered into
   waves, so parallel work is explicit rather than read off the graph.
-- Publishing goes through a tracker contract instead of a configured
-  tracker. Any connector that implements it works, missing capabilities
-  degrade visibly, and the default is a Markdown plan plus its JSON graph
-  rather than one file per ticket. Duplicates are checked first, and
-  relations are verified after creating.
-- The user quiz became a review gate: the user, or the gate the process
-  names.
+- Publishing goes through a tracker contract instead of a configured tracker;
+  the default is a Markdown plan plus its JSON graph rather than one file per
+  ticket.
 - The ban on file paths became a rule: evidence paths and stable interfaces
   are allowed. Snippets may be a typed state union instead of a framework.
-- No setup skill and no automatic triage label: the target is confirmed per
-  run, and readiness follows the project's own process.
+- No setup skill and no automatic triage label.

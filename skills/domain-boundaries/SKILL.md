@@ -7,8 +7,7 @@ metadata: { adapted-from: "mattpocock/skills skills/engineering/domain-modeling 
 
 # Domain boundaries
 
-Code is built from three kinds of **unit**, each with a written **charter**
-that guides design, review and every later change:
+Code is built from three kinds of **unit**, each with a written **charter**:
 
 - **Domain**: one area of the business and its rules (ordering, billing). It
   owns its language, data and state. Domains are **isolated**: a domain never
@@ -35,8 +34,8 @@ Ask in order; the first yes decides.
    → **Feature.**
 3. **Is it a mechanism** that knows no business terms and could serve any
    domain? → **Module.**
-4. **None fits cleanly**: the unit is doing two jobs. Split it, then ask again
-   for each part.
+4. **None fits cleanly**: the unit is doing two jobs. Split it, then ask
+   again.
 
 **Cross-cutting concerns** (permissions, conditions, feature flags, audit)
 are judged case by case with the same questions. For permissions:
@@ -48,8 +47,7 @@ are judged case by case with the same questions. For permissions:
   answer into the domain as data).
 - A generic policy evaluator with no business terms is a **module** both use.
 
-Its form (function, class, decorator, middleware) does not change its kind;
-isolation still applies.
+Its form (function, middleware, folder, package) does not change its kind.
 
 **Done when** every unit in scope has one kind and one sentence saying why.
 
@@ -65,7 +63,10 @@ an abstraction in front of it. Ask in order; the first yes decides.
    whichever they pick (slicing work into tickets is not about any one
    tracker)? → Put a **contract** in front: a small typed set of operations,
    implemented by connectors outside the unit, with a local or file fallback
-   where one makes sense.
+   where it makes sense. A connector first uses a CLI or integration the user
+   is **already logged in to**; it asks for a new app, key or account only
+   when none can do the job. The login stays where it is: never passed to
+   another run, a log or an argument.
 3. **Is it an open, de facto standard for the job** (axe-core for
    accessibility, Playwright for driving a browser)? → Depend **directly**,
    and name the **extension points** where a team adds other tools.
@@ -84,13 +85,15 @@ tool that cannot run as a reported gap, never a silent skip.
    doc in scope, and the repo's conventions (the repo-ingest profile). If the
    repo already documents boundaries another way (a README per package, a
    glossary map), extend that format instead of adding charters beside it.
-   Done when each existing boundary doc is read and noted.
+   Done when each one is read.
 
-2. **Map the units.** List each unit with its kind (above) and folder. Units
-   of one kind share a layer folder (`src/domains/<name>`,
-   `src/features/<name>`, `src/modules/<name>`, or the repo's own layout), so
-   the gate can match them by path. Done when every source folder in scope
-   belongs to exactly one unit or is named as shared app code.
+2. **Map the units.** List each unit with its kind and folder. Units of one
+   kind share a layer folder (`src/domains/<name>`, or the repo's own layout),
+   so the gate can match them by path. A unit is a **folder** by default. It
+   becomes a package only for a reason a folder can't give: it is published,
+   deployed on its own, or needs its own dependencies. Done when every source
+   folder belongs to one unit or is named as shared app code, and every new
+   package has its reason in the charter.
 
 3. **Write each charter.** One `CHARTER.md` at the unit's root, in the format
    in [CHARTER-FORMAT.md](CHARTER-FORMAT.md). Write the interface as typed
@@ -99,11 +102,11 @@ tool that cannot run as a reported gap, never a silent skip.
    Done when every unit in scope has a charter with all its sections filled
    or marked "none".
 
-4. **Sharpen the language.** While writing, challenge every fuzzy or
-   overloaded term ("account": the customer or the login?). Pick one word per
-   concept, list the rejected synonyms, and test the boundary with concrete
-   scenarios ("an order is half shipped and the customer cancels: which domain
-   decides?"). Done when each term in a domain charter has one meaning.
+4. **Sharpen the language.** Challenge every overloaded term ("account": the
+   customer or the login?). Pick one word per concept, list the rejected
+   synonyms, and test the boundary with concrete scenarios ("an order is half
+   shipped and the customer cancels: which domain decides?"). Done when each
+   term in a domain charter has one meaning.
 
 5. **Check the code against the charters.** For each charter, list the
    imports that break it: a domain importing another domain, a caller
@@ -113,15 +116,14 @@ tool that cannot run as a reported gap, never a silent skip.
    every import across units is allowed by both charters or recorded.
 
 6. **Design interfaces deep.** For a new or changed interface, apply
-   [INTERFACES.md](INTERFACES.md): small surface, lots of behaviour behind it,
-   tested through the interface. Done when each interface passes the deletion
-   test there.
+   [INTERFACES.md](INTERFACES.md). Done when each interface passes the
+   deletion test there.
 
 7. **Record hard decisions.** A boundary decision that is hard to reverse,
    surprising without context and the result of a real trade-off gets an ADR
-   in the repo's ADR format (one paragraph is enough). ADRs are versioned:
-   when a decision changes, write a new ADR and mark the old one
-   "Superseded by NNNN", keeping it. Done when each such decision has an ADR.
+   in the repo's ADR format (one paragraph is enough). When a decision
+   changes, write a new ADR and keep the old one, marked "Superseded by NNNN".
+   Done when each such decision has an ADR.
 
 8. **Hand off to the gate.** Run the boundary-enforcement skill so the
    charters are enforced by lint, not by review. Done when the gate passes in
@@ -135,9 +137,9 @@ charter first, in the same change, with the reason.
 
 ## Done
 
-- Every unit in scope has one kind with its reason, and a charter.
+- Every unit has one kind with its reason, and a charter.
 - Every import across units is allowed by the charters, or recorded.
-- Hard-to-reverse boundary decisions have ADRs; none was deleted.
+- Hard-to-reverse boundary decisions have ADRs.
 - The boundary gate passes in CI, or its absence is a reported gap.
 
 ## Changes from the source
@@ -145,9 +147,5 @@ charter first, in the same change, with the reason.
 - Merged `domain-modeling` (language, scenarios, ADRs) and `codebase-design`
   (deep modules) under one model of domains, features and modules, with a
   charter per unit and the rule that no domain imports another.
-- Added the kind decision, including cross-cutting concerns.
 - A domain's language lives in its charter; a separate glossary is used only
   where the repo already has one.
-- "Boundary" is a defined term here (the source avoided it).
-- Superseded ADRs are kept and marked, never deleted.
-- Code examples are typed; owned state is modelled as a state union.

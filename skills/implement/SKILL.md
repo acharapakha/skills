@@ -35,11 +35,12 @@ the orchestrator or the human. The task ends with the branch handed back.
    each (one package, one test file, changed files) for use inside steps.
    Done when every check has a command and a source, or a named gap.
 
-4. **Plan the steps.** Split the work into steps, each small enough to
-   verify on its own and to revert as one commit. Order them from the inside
-   out: types and the state machine's transition function, then domain
-   modules, then the features composing them, then UI. Done when each step
-   names the criterion or seam it moves forward.
+4. **Plan the steps.** Split the work into steps, each small enough to verify
+   on its own and to revert as one commit. Order them from the inside out:
+   types and the state machine's transition function, then domains and their
+   storage, then the features composing them, then wiring and UI. Done when
+   each step names its criterion or seam, and together they finish the
+   ticket's whole aspect in one pull request.
 
 5. **Run each step.** For each step:
    - drive it with the `tdd` skill at its seam: a failing test first, then
@@ -64,17 +65,15 @@ the orchestrator or the human. The task ends with the branch handed back.
    is open.
 
 8. **Show the evidence, then hand back.** Apply the
-   `verification-before-completion` skill: for each acceptance criterion,
-   the command you ran and its output, or the file:line that proves it,
-   from a run after the last commit. Push the task branch and open or update
-   its pull request if the workflow asks for one, then hand back. Done when
-   every criterion has fresh evidence and anything unproved is reported as
-   open.
+   `verification-before-completion` skill: for each acceptance criterion, the
+   command you ran and its output, or the file:line that proves it, from a run
+   after the last commit. Push the task branch and open or update its one pull
+   request if the workflow asks for it, then hand back. Done when every
+   criterion has fresh evidence and anything unproved is reported as open.
 
 ## Done
 
-- Every commit is on the task branch, and each step's commit passed its
-  narrow checks.
+- Every step's commit is on the task branch and passed its narrow checks.
 - The full gate is green on the final commit, with security and UX reviews
   run where they apply.
 - Every acceptance criterion has evidence from after the last commit.
@@ -85,12 +84,11 @@ the orchestrator or the human. The task ends with the branch handed back.
 Adapted from Matt Pocock's `implement` (Copyright (c) 2026 Matt Pocock, MIT
 License). Changes:
 
-- Work goes on a task branch, not the current one; scheduling, concurrency
-  and merging are left to the orchestrator.
+- Work goes on a task branch; scheduling and merging are the orchestrator's.
 - Work proceeds in small steps, each committed after the repo's own narrow
-  checks pass, with commands taken from the `repo-ingest` profile.
+  checks pass.
 - Steps are ordered from the state machine outwards.
 - Security and UX reviews gate completion where they apply.
 - It ends with evidence per acceptance criterion, through
   `verification-before-completion`.
-- Model-invoked, so orchestrators and other skills can reach it.
+- Model-invoked, so other skills can reach it.

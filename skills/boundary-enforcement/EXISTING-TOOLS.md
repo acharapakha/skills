@@ -38,8 +38,8 @@ Tag each project `type:domain`, `type:feature` or `type:module`, and in
 - `type:feature` on `type:domain`, `type:module`, `type:feature`;
 - `type:module` on `type:module`.
 
-The same rule also reports deep imports into another project; confirm in
-its docs for the installed version.
+The rule sees projects, not folders: for units that are folders inside one
+project, add dependency-cruiser beside it.
 
 ## ESLint `import/no-restricted-paths`
 
