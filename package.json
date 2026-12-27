@@ -7,6 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "prepare": "node scripts/git-hooks.ts install",
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "turbo run typecheck",
