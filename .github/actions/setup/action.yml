@@ -2,7 +2,8 @@ name: setup
 description: >
   pnpm and Node (from .nvmrc), plus node_modules from a cache keyed on the exact
   lockfile, package manifests, Node and pnpm versions. mode "install" runs a frozen
-  install on a miss and saves it (pnpm's npm ci); mode "restore" requires a hit.
+  install on a miss and saves it (pnpm's npm ci); mode "restore" takes what it
+  saved, and installs too if the cache stays out of reach.
 inputs:
   mode:
     description: install | restore | none
@@ -33,6 +34,7 @@ runs:
       shell: bash
       run: pnpm install --frozen-lockfile
     - if: inputs.mode == 'restore'
+      id: restore
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -40,4 +42,22 @@ runs:
           apps/*/node_modules
           packages/*/node_modules
         key: ${{ steps.key.outputs.key }}
-        fail-on-cache-miss: true
+    # The cache can be out of reach for a moment. The action only warns then, and says that nothing was found.
+    - if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: sleep 10
+    - if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true'
+      id: again
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: ${{ steps.key.outputs.key }}
+    - if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true' && steps.again.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        echo "::warning::node_modules is not in the cache, so this job installs it."
+        rm -rf node_modules apps/*/node_modules packages/*/node_modules
+        pnpm install --frozen-lockfile
