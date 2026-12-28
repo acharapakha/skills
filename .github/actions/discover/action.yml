@@ -4,6 +4,10 @@ description: >
   as JSON matrices. A package entry is {name, version, dir, id, publishable, scripts, bins};
   releases lists the publishable ones that have a build script.
   Needs pnpm and jq on the runner.
+inputs:
+  base:
+    description: Commit to compare with. Given, only what changed since then is listed; empty, everything.
+    default: ""
 outputs:
   packages:
     description: JSON array of package entries
@@ -19,6 +23,8 @@ runs:
   steps:
     - id: list
       shell: bash
+      env:
+        BASE: ${{ inputs.base }}
       run: |
         set -euo pipefail
         root="$(pwd -P)"
@@ -48,6 +54,34 @@ runs:
             find skills -mindepth 2 -maxdepth 2 -name SKILL.md \
               | awk -F/ '{print $2}' | sort | jq -Rsc 'split("\n") | map(select(. != ""))'
           )"
+        fi
+        # A pull request runs what it touches. Main runs everything, so a release always finds its tarball.
+        if [ -n "$BASE" ]; then
+          changed="$(git diff --name-only --no-renames "$BASE" HEAD | jq -Rsc 'split("\n") | map(select(. != ""))')"
+          choose() { jq -nc --argjson changed "$changed" --argjson packages "$packages" --argjson skills "$skills" "$1"; }
+          # A file belongs to a listed package or skill, or to the plugin and lint jobs, which always run. Any other is shared.
+          shared="$(choose '
+            (($packages | map(.dir + "/")) + ($skills | map("skills/" + . + "/")) + [".claude-plugin/"]) as $folders
+            | $changed | map(select(. as $file | ($folders | any(. as $folder | $file | startswith($folder))) or ($file | IN("README.md", "AGENTS.md")) | not))')"
+          if [ "$shared" = "[]" ]; then
+            # Each skill is checked by skills-check, against the names and versions of all packages.
+            every="$(choose '$changed | any(test("^packages/(skills-check/|[^/]+/package\\.json$)"))')"
+            # A package also counts as touched when it names the folder of a changed skill, as boundary-gate's test does.
+            readers="[]"
+            folders="$(choose '[$changed[] | capture("^(?<folder>skills/[^/]+)/").folder] | unique[]' | jq -r .)"
+            while IFS= read -r folder; do
+              [ -n "$folder" ] || continue
+              # git grep answers 1 when nothing matches. Anything above is a fault and stops the run.
+              found="$(git grep -lF "$folder" -- packages)" || [ $? = 1 ]
+              readers="$(jq -nc --argjson all "$readers" --arg found "$found" '$all + ($found | split("\n") | map(select(. != "")))')"
+            done <<< "$folders"
+            changed="$(jq -nc --argjson a "$changed" --argjson b "$readers" '$a + $b')"
+            touched="$(choose '$packages | map(select(.dir as $dir | $changed | any(startswith($dir + "/"))))')"
+            [ "$every" = true ] || skills="$(choose '$skills | map(select(. as $skill | $changed | any(startswith("skills/" + $skill + "/"))))')"
+            packages="$touched"
+          else
+            echo "everything, because of: $shared"
+          fi
         fi
         releases="$(echo "$packages" | jq -c '[.[] | select(.publishable and (.scripts | index("build")))]')"
         echo "packages=$packages" >> "$GITHUB_OUTPUT"
