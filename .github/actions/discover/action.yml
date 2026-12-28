@@ -4,6 +4,10 @@ description: >
   as JSON matrices. A package entry is {name, version, dir, id, publishable, scripts, bins};
   releases lists the publishable ones that have a build script.
   Needs pnpm and jq on the runner.
+inputs:
+  base:
+    description: Commit to compare with. Given, only what changed since then is listed; empty, everything.
+    default: ""
 outputs:
   packages:
     description: JSON array of package entries
@@ -19,6 +23,8 @@ runs:
   steps:
     - id: list
       shell: bash
+      env:
+        BASE: ${{ inputs.base }}
       run: |
         set -euo pipefail
         root="$(pwd -P)"
@@ -48,6 +54,28 @@ runs:
             find skills -mindepth 2 -maxdepth 2 -name SKILL.md \
               | awk -F/ '{print $2}' | sort | jq -Rsc 'split("\n") | map(select(. != ""))'
           )"
+        fi
+        # A pull request runs what it touches. Main runs everything, so a release always finds its tarball.
+        if [ -n "$BASE" ]; then
+          changed="$(git diff --name-only --no-renames "$BASE" HEAD | jq -Rsc 'split("\n") | map(select(. != ""))')"
+          choose() { jq -nc --argjson changed "$changed" --argjson packages "$packages" --argjson skills "$skills" "$1"; }
+          # The plugin and lint jobs always run, and only they read these.
+          shared="$(choose '$changed | map(select(test("^(packages|skills)/[^/]+/|^\\.claude-plugin/|^(README|AGENTS)\\.md$") | not))')"
+          if [ "$shared" = "[]" ]; then
+            # Each skill is checked by skills-check, against the names and versions of all packages.
+            every="$(choose '$changed | any(test("^packages/(skills-check/|[^/]+/package\\.json$)"))')"
+            # A package also counts as touched when it names the folder of a changed skill, as boundary-gate's test does.
+            readers="$(
+              choose '$changed[] | capture("^(?<folder>skills/[^/]+)/").folder' | jq -r . | sort -u \
+                | while read -r folder; do git grep -lF "$folder" -- packages || true; done | jq -Rsc 'split("\n") | map(select(. != ""))'
+            )"
+            changed="$(jq -nc --argjson a "$changed" --argjson b "$readers" '$a + $b')"
+            touched="$(choose '$packages | map(select(.dir as $dir | $changed | any(startswith($dir + "/"))))')"
+            [ "$every" = true ] || skills="$(choose '$skills | map(select(. as $skill | $changed | any(startswith("skills/" + $skill + "/"))))')"
+            packages="$touched"
+          else
+            echo "everything, because of: $shared"
+          fi
         fi
         releases="$(echo "$packages" | jq -c '[.[] | select(.publishable and (.scripts | index("build")))]')"
         echo "packages=$packages" >> "$GITHUB_OUTPUT"
