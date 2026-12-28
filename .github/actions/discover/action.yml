@@ -59,16 +59,20 @@ runs:
         if [ -n "$BASE" ]; then
           changed="$(git diff --name-only --no-renames "$BASE" HEAD | jq -Rsc 'split("\n") | map(select(. != ""))')"
           choose() { jq -nc --argjson changed "$changed" --argjson packages "$packages" --argjson skills "$skills" "$1"; }
-          # The plugin and lint jobs always run, and only they read these.
-          shared="$(choose '$changed | map(select(test("^(packages|skills)/[^/]+/|^\\.claude-plugin/|^(README|AGENTS)\\.md$") | not))')"
+          # A file belongs to a listed package or skill, or to the plugin and lint jobs, which always run. Any other is shared.
+          shared="$(choose '
+            (($packages | map(.dir + "/")) + ($skills | map("skills/" + . + "/")) + [".claude-plugin/"]) as $folders
+            | $changed | map(select(. as $file | ($folders | any(. as $folder | $file | startswith($folder))) or ($file | IN("README.md", "AGENTS.md")) | not))')"
           if [ "$shared" = "[]" ]; then
             # Each skill is checked by skills-check, against the names and versions of all packages.
             every="$(choose '$changed | any(test("^packages/(skills-check/|[^/]+/package\\.json$)"))')"
             # A package also counts as touched when it names the folder of a changed skill, as boundary-gate's test does.
-            readers="$(
-              choose '$changed[] | capture("^(?<folder>skills/[^/]+)/").folder' | jq -r . | sort -u \
-                | while read -r folder; do git grep -lF "$folder" -- packages || true; done | jq -Rsc 'split("\n") | map(select(. != ""))'
-            )"
+            readers="[]"
+            for folder in $(choose '$changed[] | capture("^(?<folder>skills/[^/]+)/").folder' | jq -r . | sort -u); do
+              # git grep answers 1 when nothing matches. Anything above is a fault and stops the run.
+              found="$(git grep -lF "$folder" -- packages)" || [ $? = 1 ]
+              readers="$(jq -nc --argjson all "$readers" --arg found "$found" '$all + ($found | split("\n") | map(select(. != "")))')"
+            done
             changed="$(jq -nc --argjson a "$changed" --argjson b "$readers" '$a + $b')"
             touched="$(choose '$packages | map(select(.dir as $dir | $changed | any(startswith($dir + "/"))))')"
             [ "$every" = true ] || skills="$(choose '$skills | map(select(. as $skill | $changed | any(startswith("skills/" + $skill + "/"))))')"
