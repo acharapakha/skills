@@ -68,11 +68,13 @@ runs:
             every="$(choose '$changed | any(test("^packages/(skills-check/|[^/]+/package\\.json$)"))')"
             # A package also counts as touched when it names the folder of a changed skill, as boundary-gate's test does.
             readers="[]"
-            for folder in $(choose '$changed[] | capture("^(?<folder>skills/[^/]+)/").folder' | jq -r . | sort -u); do
+            folders="$(choose '[$changed[] | capture("^(?<folder>skills/[^/]+)/").folder] | unique[]' | jq -r .)"
+            while IFS= read -r folder; do
+              [ -n "$folder" ] || continue
               # git grep answers 1 when nothing matches. Anything above is a fault and stops the run.
               found="$(git grep -lF "$folder" -- packages)" || [ $? = 1 ]
               readers="$(jq -nc --argjson all "$readers" --arg found "$found" '$all + ($found | split("\n") | map(select(. != "")))')"
-            done
+            done <<< "$folders"
             changed="$(jq -nc --argjson a "$changed" --argjson b "$readers" '$a + $b')"
             touched="$(choose '$packages | map(select(.dir as $dir | $changed | any(startswith($dir + "/"))))')"
             [ "$every" = true ] || skills="$(choose '$skills | map(select(. as $skill | $changed | any(startswith("skills/" + $skill + "/"))))')"
