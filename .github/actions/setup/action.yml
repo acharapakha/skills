@@ -41,7 +41,7 @@ runs:
           node_modules
           apps/*/node_modules
           packages/*/node_modules
-        key: ${{ steps.key.outputs.key }}
+        key: ${{ steps.key.outputs.key }}-missing
     # The cache can be out of reach for a moment. The action only warns then, and says that nothing was found.
     - if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true'
       shell: bash
@@ -54,7 +54,7 @@ runs:
           node_modules
           apps/*/node_modules
           packages/*/node_modules
-        key: ${{ steps.key.outputs.key }}
+        key: ${{ steps.key.outputs.key }}-missing
     - if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true' && steps.again.outputs.cache-hit != 'true'
       shell: bash
       run: |
