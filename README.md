@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
+  <img src="assets/mark-light.svg" width="64" alt="Factory mark: three blocks that form an F">
+</picture>
+
 # skills
 
 Agent skills for evidence-driven engineering, and the deterministic tools they
